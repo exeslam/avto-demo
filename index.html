@@ -117,6 +117,17 @@ p{margin:0}
 .rows{list-style:none;margin:0;padding:0}
 .rows li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .rows li:last-child{border-bottom:0}
+.todo{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+.todo li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start}
+.todo li.dn b{color:var(--mute);text-decoration:line-through}
+.todo b{display:block;font-weight:600;font-size:15px}
+.todo small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:2px}
+.todo .tb2{margin-top:8px;min-height:34px;padding:0 14px;border:0;border-radius:980px;background:#e8f0fb;color:var(--acc);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.vh{list-style:none;margin:0;padding:0}
+.vh li{padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.vh li:last-child{border-bottom:0}
+.vh small{display:block;color:var(--mute);font-size:13px}
+.vh b{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:2px 0;font-variant-numeric:tabular-nums}
 .rows li>span:first-child{flex:1 1 150px}
 .rows small{display:block;font-size:13px;color:var(--mute)}
 .amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -345,9 +356,11 @@ function pl(n,f1,f2,f5){const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?f1:a>=2
 const days=n=>pl(n,'день','дня','дней'),cars=n=>pl(n,'машина','машины','машин');
 
 /* ---------- Правила и ставки 2026 (открытые источники, декабрь 2026) ---------- */
-const MRP=4325;
-const SVC=250000;   /* СБКТС, ЭПТС, брокер, СВХ — ориентир */
-const FEE=450000;   /* услуги компании */
+const RT=(()=>{try{return JSON.parse(localStorage.getItem('mostavto-rates')||'{}')||{}}catch(e){return{}}})();  /* справочник владельца */
+const MRP=RT.mrp||4325;
+const SVC=RT.svc||250000;   /* СБКТС, ЭПТС, брокер, СВХ — ориентир */
+const FEE=RT.fee||450000;   /* услуги компании */
+const PLATES=RT.plates||17516,UT=RT.util||[324375,756875,1081250,2486875],RG=RT.reg||[1081,216250,2162500],RGE=RT.regEv||[1081,108125,1081250];
 const ORIG={
 kr:{n:'Корея',days:60,log:2500},
 cn:{n:'Китай',days:45,log:2600},
@@ -361,9 +374,9 @@ const o=ORIG[p.from],rel=new Date(NOW.getTime()+o.days*864e5);
 const aNow=mAge(p.made,NOW),a=mAge(p.made,rel);
 const ev=p.fuel==='ev',cc=+p.cc||0,U=+p.usd||0,E=+p.eur||0;
 const cv=((+p.price||0)+(+p.log||0))*U,ve=E?cv/E:0;
-const util=ev?0:cc<=1000?324375:cc<=2000?756875:cc<=3000?1081250:2486875;
-const reg=ev?(a<24?1081:a<36?108125:1081250):(a<24?1081:a<36?216250:2162500);
-const fixed=6*MRP+util+reg+17516+SVC+FEE;
+const util=ev?0:cc<=1000?UT[0]:cc<=2000?UT[1]:cc<=3000?UT[2]:UT[3];
+const reg=ev?(a<24?RGE[0]:a<36?RGE[1]:RGE[2]):(a<24?RG[0]:a<36?RG[1]:RG[2]);
+const fixed=6*MRP+util+reg+PLATES+SVC+FEE;
 const why=[];
 if(o.rhd)why.push('правый руль — в Казахстане не регистрируют');
 if(a>60)why.push('к выпуску машине будет '+ageTxt(a)+', а лично можно ввозить только до 5 лет');
@@ -450,7 +463,7 @@ const PARTNERS=[
 ['Таможенный брокер','5 деклараций',380000,'до 30 декабря'],
 ['Лаборатория СБКТС','3 машины',160000,'оплачено частично']];
 const VIEWS=['order','stages','money','docs','pick','lot','calc','chat','mgr','quote','cont','svh','leads','owner','cash','risk'];
-const SVH_ST=['Прибыла на СВХ','Осмотр пройден','СБКТС получен','Декларация подана','Выпуск разрешён'],SVH_LO=['прибыла на СВХ','осмотр пройден','СБКТС получен','декларация подана','выпуск разрешён'],SV_FREE=3,SV_RATE=4000;
+const SVH_ST=['Прибыла на СВХ','Осмотр пройден','СБКТС получен','Декларация подана','Выпуск разрешён'],SVH_LO=['прибыла на СВХ','осмотр пройден','СБКТС получен','декларация подана','выпуск разрешён'],SV_FREE=RT.svhFree||3,SV_RATE=RT.svhRate||4000;
 const SLOTS=[['23 декабря','ср'],['24 декабря','чт'],['25 декабря','пт']],HRS=['10:00','12:00','15:00','17:00'];
 const svFee=s=>Math.max(0,s.on-SV_FREE)*SV_RATE;
 const PARENT={docs:'order',lot:'pick',calc:'pick'};
@@ -472,7 +485,7 @@ manager:[['mgr','Заказы','list'],['quote','Расчёт','calc'],['cont','
 owner:[['owner','Сводка','gauge'],['cash','Деньги','card'],['risk','Риски','alert']]};
 const photos={};
 
-let S={v:4,svh:[{id:1063,on:2,st:1},{id:1047,on:5,st:2},{id:1066,on:14,st:1,fail:'Не прошла СБКТС: не работает кнопка SOS'}],slot:'',mode:'client',view:'order',cv:'order',sel:1047,lot:'L2',notes:[],seen:0,d:{},upd:2,msg:'',draft:'',approved:{},
+let S={v:4,todo:{},svh:[{id:1063,on:2,st:1},{id:1047,on:5,st:2},{id:1066,on:14,st:1,fail:'Не прошла СБКТС: не работает кнопка SOS'}],slot:'',mode:'client',view:'order',cv:'order',sel:1047,lot:'L2',notes:[],seen:0,d:{},upd:2,msg:'',draft:'',approved:{},
 chat:[{f:'bot',t:'Здравствуйте, Айдар! Я помощник «Мост Авто». Отвечаю по заказу № 1047 круглосуточно: где машина, сколько платить, когда выдача, какие документы готовы.'}],
 orders:[
 {id:1047,c:'Айдар К.',car:'Hyundai Santa Fe 2024',s:5,m:'Айгерим',dd:4,ud:0},
@@ -500,7 +513,7 @@ risks:[
 {id:'r2',o:1061,lv:'bad',t:'Carnival 2021: личный ввоз закрыт',x:'С 30 декабря лично можно ввезти только машину до 5 лет и Евро-5. К выпуску Carnival будет 5 лет 9 мес. Договор составлен под личный ввоз — нужно оформлять через ТОО и пересчитать цену до оплаты.',sum:0,a:'Пересчитать договор'},
 {id:'r3',o:1078,lv:'bad',t:'Kia K5: второй ввоз клиента за год',x:'При заявке клиент отметил, что уже ввозил машину в марте 2026. Второй личный ввоз в году не оформят — только через компанию.',sum:0,a:'Перевести на ввоз через ТОО'},
 {id:'r4',o:1055,lv:'warn',t:'GV70 2022: запас до 5 лет — 2 месяца',x:'К выпуску машине будет 4 года 10 мес. Задержка больше 2 месяцев закроет личный ввоз.',sum:0,a:'Поставить контроль сроков'}],
-calc:{from:'kr',price:'24000',log:'2500',cc:'1999',fuel:'gas',y:'2023',mo:'10',euro5:true,quota:false,usd:'467.5',eur:'540'}};
+calc:{from:'kr',price:'24000',log:'2500',cc:'1999',fuel:'gas',y:'2023',mo:'10',euro5:true,quota:false,usd:String(RT.usd||467.5),eur:String(RT.eur||540)}};
 let lastV='';
 
 /* ---------- ИИ (claude.ai) ---------- */
@@ -602,6 +615,16 @@ function upPh(id){return (photos[id]||[]).slice().reverse().map(p=>tile(p.cap,p.
 const back=(v,t)=>`<button class="back" data-a="tab" data-v="${v}">‹ ${esc(t)}</button>`;
 
 /* ---------- Клиент ---------- */
+const TODO=[
+{k:'data',t:'Проверьте данные для договора и ЭПТС',x:'ФИО, ИИН и адрес должны совпадать с удостоверением, иначе ЭПТС переоформляют.',b:'Данные верны'},
+{k:'pay',t:'Оплатите таможенные платежи и утильсбор',x:'Без оплаты машину не выпустят со склада.',go:'money',bl:'Перейти к оплате',done:()=>!dueOf(me())},
+{k:'ogpo',t:'Оформите полис ОГПО',x:'Без страховки машину не поставят на учёт. Онлайн это занимает 5 минут.',b:'Оформил'},
+{k:'slot',t:'Выберите время выдачи',x:'Приедете к готовой машине, без очереди.',a:'slotpick',bl:'Выбрать время',done:()=>!!S.slot},
+{k:'id',t:'На выдачу возьмите удостоверение личности',x:'Остальные документы подготовит менеджер.',b:'Понятно'}];
+function todoTile(s){if(s<4||s>6)return'';
+const L=TODO.map(t=>({...t,ok:t.done?t.done():!!S.todo[t.k]})),n=L.filter(t=>t.ok).length;
+return `<section class="tile wide"><h3>Что нужно от вас <span class="chip ${n===L.length?'ok':''}" style="float:right">${n} из ${L.length}</span></h3><ul class="todo">${L.map(t=>`<li class="${t.ok?'dn':''}"><span class="ck ${t.ok?'on':''}">${t.ok?CHECK:''}</span><div><b>${esc(t.t)}</b><small>${esc(t.x)}</small>${t.ok?'':t.go?`<button class="tb2" data-a="tab" data-v="${t.go}">${t.bl}</button>`:t.a?`<button class="tb2" data-a="${t.a}">${t.bl}</button>`:`<button class="tb2" data-a="todo" data-v="${t.k}">${t.b}</button>`}</div></li>`).join('')}</ul></section>`}
+
 function vOrder(){
 const o=me(),s=o.s,st=ST[s];
 const ph=[...upPh(1047),...stagePh(s,3)].slice(0,3);
@@ -618,6 +641,7 @@ return `<div class="wrap">
 <div class="tile"><small>Выдача</small><b>${s===7?'Готово':S.slot?S.slot.replace(/ декабря.*/,' дек'):'28 дек'}</b><span>${s===7?'ключи ждут вас':S.slot?S.slot.split(', ')[1]+' · вы записаны':'ориентир'}</span></div>
 <div class="tile"><small>В работе</small><b>${days(since)}</b><span>с 14 ноября</span></div>
 <section class="tile wide"><h3>Что сейчас происходит</h3><p>${esc(st.x)}</p>${subs}${last?`<div class="msg"><b>Менеджер:</b> ${esc(last.t)}</div>`:''}</section>
+${todoTile(s)}
 ${sv?`<section class="tile wide"><h3>Склад и выдача</h3><p>Машина на складе временного хранения в Алматы ${days(sv.on)}. Хранение входит в цену под ключ — для вас бесплатно.</p><p class="sub">Сейчас: ${SVH_LO[sv.st]}${sv.st<4?' · дальше: '+SVH_LO[sv.st+1]:''}</p>${S.slot?`<div class="msg"><b>Вы записаны на выдачу:</b> ${esc(S.slot)}.${sv.st<4?' Подтвердим, когда таможня выпустит машину.':' Ждём вас на складе.'}</div>`:''}<button class="btn2" data-a="slotpick">${S.slot?'Изменить время':'Выбрать время выдачи'}</button></section>`:''}
 ${due?`<button class="tile pay" data-a="tab" data-v="money"><small>К оплате</small><b>${mln(due)}</b><span class="lnk">Оплатить</span></button>`:`<div class="tile"><small>К оплате</small><b>0 ₸</b><span>всё оплачено</span></div>`}
 <button class="tile" data-a="tab" data-v="docs"><small>Документы</small><b>${dn} из ${DOCS.length}</b><span class="lnk">Открыть</span></button>
@@ -675,6 +699,14 @@ ${due.length?`<section class="blk">
 <h3>Из чего складывается</h3>
 <ul class="rows">${rows.map(r=>`<li><span>${esc(r.n)}</span><span class="amt">${fmt(r.a)}</span><span class="chip ${r.paid?'ok':r.at===s?'':'no'}">${r.paid?'оплачено':r.at===s?'к оплате':'позже'}</span></li>`).join('')}</ul>
 </section>
+${(()=>{const sv=S.svh.find(x=>x.id===1047),sf=sv?svFee(sv):0;return `<section class="blk">
+<h3>История расчёта</h3>
+<p class="sub">Каждое изменение суммы — с датой и причиной.</p>
+<ul class="vh">
+<li><small>14 ноября · версия 1</small><b><span>${fmt(total+79475)}</span></b>Расчёт до покупки по цене лота на Encar</li>
+<li><small>18 ноября · версия 2</small><b><span>${fmt(total)}</span><span class="chip ok">−79 475 ₸</span></b>Выкупили на торгах на $170 дешевле</li>
+${sf?`<li><small>сегодня · сумма не изменилась</small><b><span>${fmt(total)}</span><span class="chip no">0 ₸</span></b>Машина на складе дольше ${SV_FREE} дней: хранение ${fmt(sf)} оплачивает компания</li>`:''}
+</ul></section>`})()}
 </div>`}
 
 function vDocs(){
@@ -718,7 +750,7 @@ const x=r[b];
 const rows=[['Машина и доставка до границы',r.cv,'таможенная стоимость']];
 if(b==='pers')rows.push(['Единый платёж (пошлина и налоги)',x.pay,r.ev?'электро: около 30% стоимости':r.a<36?'до 3 лет: 48–54%, но не меньше ставки за см³':'3–5 лет: ставка за см³']);
 else{rows.push(['Пошлина',x.duty,r.ev?'электро: 0%':'15%']);if(x.exc)rows.push(['Акциз',x.exc,'больше 3 л: 100 ₸ за см³']);rows.push(['НДС',x.vat,'16% с 2026 года'])}
-rows.push(['Таможенный сбор',6*MRP,'6 МРП'],['Утильсбор',r.util,r.ev?'электро: 0':'по объёму двигателя'],['Первичная регистрация',r.reg,'возраст к выпуску: '+ageTxt(r.a)],['Номера и техпаспорт',17516,''],['СБКТС, ЭПТС, брокер, СВХ',SVC,'ориентир'],['Услуги компании',FEE,'']);
+rows.push(['Таможенный сбор',6*MRP,'6 МРП'],['Утильсбор',r.util,r.ev?'электро: 0':'по объёму двигателя'],['Первичная регистрация',r.reg,'возраст к выпуску: '+ageTxt(r.a)],['Номера и техпаспорт',PLATES,''],['СБКТС, ЭПТС, брокер, СВХ',SVC,'ориентир'],['Услуги компании',FEE,'']);
 return `<ul class="rows">${rows.map(([n,a,h])=>`<li><span>${esc(n)}${h?`<small>${esc(h)}</small>`:''}</span><span class="amt">${fmt(a)}</span></li>`).join('')}</ul><div class="tot"><span>Под ключ</span><span>${fmt(x.total)}</span></div>`}
 function checks(r,l){
 const it=[];
@@ -1057,6 +1089,7 @@ touch(o);S.upd++;
 if(o.id===1047){note('Склад: '+t);S.chat.push({f:'bot',t:'Новости со склада: '+t+'.'})}
 render();toast(`${o.car}: ${t}. Клиенту ушло уведомление`);return}
 if(a==='slotpick'){sheet(`<h3>Время выдачи</h3><p>Склад временного хранения, Алматы (адрес пришлём в WhatsApp). Возьмите удостоверение личности — остальные документы подготовит менеджер.</p>${SLOTS.map(([d,w])=>`<p class="slot-d">${d}, ${w}</p><div class="slots">${HRS.map(h=>`<button class="slot" data-a="slot" data-v="${d}, ${h}" aria-pressed="${S.slot===d+', '+h}">${h}</button>`).join('')}</div>`).join('')}`);return}
+if(a==='todo'){S.todo[v]=1;render();toast('Отметили. Менеджер видит это в вашей сделке');return}
 if(a==='slot'){S.slot=v;closeSheet();note('Вы записаны на выдачу: '+v);render();toast('Записали на '+v+'. Напомним за день до выдачи');return}
 if(a==='lsend'){const l=S.leads.find(x=>x.id===+v);l.st='sent';l.late=0;l.t='только что';render();toast('Подборка с ценами под ключ ушла клиенту в WhatsApp');return}
 if(a==='lcontract'){const l=S.leads.find(x=>x.id===+v);l.st='contract';render();toast('Договор сформирован и ушёл клиенту на подпись');return}
@@ -1120,7 +1153,7 @@ addEventListener('hashchange',()=>{fromHash();render()});
 if(/github\.io$/.test(location.hostname)){const t=document.createElement('script');t.src='https://telegram.org/js/telegram-web-app.js';t.onload=()=>{const w=window.Telegram?.WebApp;if(w&&w.initData){w.ready();w.expand();document.documentElement.classList.add('in-tg')}};document.head.appendChild(t)}
 const H=window.claude?.hot;
 H?.snapshot?.(()=>S);
-const boot=d=>{if(d&&d.v===4&&Array.isArray(d.orders))Object.assign(S,d);fromHash();render()};
+const boot=d=>{if(d&&d.v===4&&Array.isArray(d.orders)){Object.assign(S,d);if(RT.usd&&S.calc){S.calc.usd=String(RT.usd);S.calc.eur=String(RT.eur||540)}}fromHash();render()};
 if(H?.ready)H.ready(boot);else boot(H?.data??{});
 }
 </script>

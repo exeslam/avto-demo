@@ -117,6 +117,7 @@ th{text-align:left;font-weight:600;color:var(--mute);font-size:12px;padding:8px 
 td{padding:12px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:middle}
 tr:last-child td{border-bottom:0}
 .r{text-align:right}
+td.r{white-space:nowrap}
 td small{display:block;color:var(--mute);font-size:12px}
 tbody tr.c{cursor:pointer}
 tbody tr.c:hover td{background:var(--card2)}
@@ -163,7 +164,9 @@ tbody tr.c:hover td{background:var(--card2)}
 .fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
 .fg label{display:grid;gap:6px;font-size:13px;color:var(--mute)}
 .fg .w{grid-column:1/-1}
-.fg input,.fg select{min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.fg textarea{resize:vertical;font:inherit;line-height:1.45}
+.pb:disabled{opacity:.4;cursor:not-allowed}
+.fg input,.fg select,.fg textarea{min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
 .pay{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .pay input{flex:1 1 140px}
 .mini{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font-size:13px}
@@ -220,7 +223,12 @@ const NORM=[3,10,7,25,3,10,5,3];
 const GROUPS=[['Договор и покупка',[0,1]],['В пути',[2,3]],['СВХ и таможня',[4,5]],['Учёт и выдача',[6,7]]];
 const SVH_ST=['Прибыла на СВХ','Осмотр пройден','СБКТС получен','Декларация подана','Выпуск разрешён'];
 const SVH_NEXT=['Осмотр пройден','СБКТС получен','Декларация подана','Выпуск разрешён'];
-const FREE=3,RATE=4000;
+const RKEY='mostavto-rates';
+const RDEF={mrp:4325,usd:467.5,eur:540,svhRate:4000,svhFree:3,fee:450000,svc:250000,plates:17516,util:[324375,756875,1081250,2486875],reg:[1081,216250,2162500],regEv:[1081,108125,1081250],
+log:[{d:'1 января 2026',by:'Владелец',x:'МРП: 3 932 → 4 325 ₸; НДС 16% вместо 12%'},{d:'28 сентября 2026',by:'Владелец',x:'Личный ввоз до 3 лет: ставки ЕЭК 48–54%, не меньше ставки за см³'}]};
+let RT=JSON.parse(JSON.stringify(RDEF));try{const x=JSON.parse(localStorage.getItem(RKEY)||'null');if(x)RT={...RT,...x}}catch(e){}
+let FREE=RT.svhFree,RATE=RT.svhRate;
+const num=n=>Number(n).toLocaleString('ru-RU');
 const MGRS=['Айгерим','Данияр'];
 const TEAM={'Айгерим':{rep:14,conv:.31},'Данияр':{rep:41,conv:.22}};
 const RISKS=[
@@ -254,9 +262,10 @@ const D=[
 [1039,15,'Genesis G80 2022','KMTG…5521','Корея',7,'Айгерим',27300000,26480000,27300000,0,0,'',1,'Ошибка в расчёте пошлины съела 420 тыс. ₸'],
 [1041,16,'Kia Sportage 2024','KNAP…2093','Корея',7,'Данияр',14200000,13190000,14200000,0,0,'',1],
 [1044,17,'BYD Han 2025','LGXC…6608','Китай',7,'Айгерим',17600000,16700000,17600000,0,0,'',1]];
+const DEV={1039:[[2,420000,'ошибка брокера «Б» в расчёте пошлины']],1052:[[6,95000,'оплатили агенту по курсу 472 ₸ вместо 467,5']],1066:[[4,40000,'повторная проверка СБКТС']],1058:[[1,60000,'простой на Хоргосе, доплата перевозчику']],1034:[[6,38000,'комиссия банка за перевод в вонах']]};
 const deals=D.map(([id,cl,car,vin,from,s,m,sale,cost,paid,dd,ud,why,fin,w])=>({id,cl,car,vin,from,s,m,sale,cost,paid,dd,ud,why:why||'',fin:!!fin,w:w||'',
 pays:paid?[{d:'ранее',a:paid,n:fin?'Полная оплата':'Предоплата и платежи'}]:[],
-hist:[{d:'ранее',x:'Сделка создана',by:m},...(fin?[{d:'декабрь',x:'Машина выдана клиенту',by:m}]:s?[{d:'ранее',x:`Этап «${ST[s]}»`,by:m}]:[]),...(why?[{d:'ранее',x:why,by:m}]:[])]}));
+dev:DEV[id]||[],hist:[{d:'ранее',x:'Сделка создана',by:m},...(fin?[{d:'декабрь',x:'Машина выдана клиенту',by:m}]:s?[{d:'ранее',x:`Этап «${ST[s]}»`,by:m}]:[]),...(why?[{d:'ранее',x:why,by:m}]:[])]}));
 const leads=[
 {id:1,n:'Дамир С.',ph:'+7 707 555 12 01',src:'Instagram',ago:'12 мин назад',q:'Sorento или Santa Fe до 20 млн, 2023–2024 год',st:'new',m:''},
 {id:2,n:'Айгуль М.',ph:'+7 705 555 31 22',src:'WhatsApp',ago:'2 ч назад',q:'Минивэн на 8 мест, бюджет 22 млн',st:'new',m:'',late:1},
@@ -264,15 +273,24 @@ const leads=[
 {id:4,n:'Ольга В.',ph:'+7 701 555 77 03',src:'2ГИС',ago:'вчера',q:'Camry 2024 из ОАЭ',st:'work',m:'Айгерим',warn:'Маршрут из ОАЭ через Иран остановлен в марте 2026 — сроки уточнить до договора'},
 {id:5,n:'Канат Ж.',ph:'+7 702 555 64 90',src:'Kolesa',ago:'вчера',q:'Palisade 2023, сколько выйдет под ключ?',st:'work',m:'Айгерим'},
 {id:6,n:'Светлана П.',ph:'+7 747 555 08 15',src:'Instagram',ago:'3 дня назад',q:'Хотела Mercedes из Германии',st:'lost',m:'Данияр'}];
-return{v:2,clients,deals,leads,
+return{v:3,clients,deals,leads,
 svh:[{id:1063,arr:-2,st:1,slot:''},{id:1047,arr:-5,st:2,slot:''},{id:1066,arr:-14,st:1,slot:'',fail:'Не прошла СБКТС: не работает кнопка SOS'}],
 partners:[{n:'Агент в Корее (Сеул)',f:'за 3 машины контейнера K-2',a:8600000,due:5},{n:'Ж/д перевозчик',f:'контейнеры K-2 и C-1',a:2350000,due:8},{n:'Таможенный брокер',f:'5 деклараций',a:380000,due:10},{n:'Лаборатория СБКТС',f:'3 машины',a:160000,due:2}],
 tasks:[{id:1,t:'Созвониться с агентом в Корее по контейнеру K-3',who:'owner',due:0},{id:2,t:'Отправить Ержану фото GV70 с осмотра',who:'Данияр',due:0,deal:1055},{id:3,t:'Позвонить брокеру по декларации Santa Fe',who:'Айгерим',due:1,deal:1047}],
+pr:[
+{id:'kr1',n:'Агент в Корее, Сеул',t:'Покупка и отправка',c:'Корея',deals:24,prom:10,fact:9,ok:.92,inc:[{d:'12 октября',x:'Прислал фото осмотра через 4 дня вместо одного',cost:0,who:'—'}]},
+{id:'cn1',n:'Агент в Китае, Сиань',t:'Покупка и отправка',c:'Китай',deals:9,prom:12,fact:19,ok:.56,inc:[{d:'20 августа',x:'Купил машину не с тем цветом салона, клиенту дали скидку',cost:150000,who:'Мост Авто'},{d:'3 ноября',x:'Экспортную декларацию задержали на 7 дней (правило 180 дней)',cost:0,who:'—'}]},
+{id:'rail',n:'Ж/д перевозчик',t:'Контейнеры до Алматы',c:'Корея и Китай',deals:31,prom:25,fact:29,ok:.71,inc:[{d:'2 сентября',x:'Царапина на двери при выгрузке',cost:180000,who:'Партнёр возместил'},{d:'18 декабря',x:'Контейнер K-2 на досмотре на границе, 6 дней сверх срока',cost:0,who:'—'}]},
+{id:'br1',n:'Таможенный брокер «А»',t:'Декларации',c:'Алматы',deals:22,prom:3,fact:3,ok:.95,inc:[]},
+{id:'br2',n:'Таможенный брокер «Б»',t:'Декларации',c:'Алматы',deals:8,prom:3,fact:5,ok:.62,inc:[{d:'14 ноября',x:'Ошибка в расчёте пошлины по Genesis G80, № 1039',cost:420000,who:'Мост Авто'}]},
+{id:'lab1',n:'Лаборатория СБКТС № 1',t:'СБКТС и ЭПТС',c:'Алматы',deals:19,prom:3,fact:4,ok:.84,inc:[{d:'10 декабря',x:'Carnival 2024 не прошла проверку: не работает кнопка SOS',cost:40000,who:'Мост Авто'}]},
+{id:'lab2',n:'Лаборатория СБКТС № 2',t:'СБКТС и ЭПТС',c:'Алматы',deals:7,prom:3,fact:7,ok:.43,inc:[{d:'25 ноября',x:'Дважды вернули заявку на доработку',cost:16000,who:'Мост Авто'}]},
+{id:'truck',n:'Автовоз Хоргос — Алматы',t:'Доставка по Казахстану',c:'Казахстан',deals:14,prom:2,fact:2,ok:.93,inc:[]}],
 tdone:{},rdone:{}}}
 
-const KEY='mostavto-demo-v2';
+const KEY='mostavto-demo-v3';
 let DB=seed();
-try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.v===2)DB=x}catch(e){}
+try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.v===3)DB=x}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 let role='owner';try{role=localStorage.getItem(KEY+'-role')||'owner'}catch(e){}
 const AS=new URLSearchParams(location.search).get('as');
@@ -283,6 +301,13 @@ const F={q:'',g:'all',from:'all',flag:'all',m:'all'},LF={q:'',st:'all'};
 
 const cn=id=>(DB.clients.find(c=>c.id===id)||{}).n||'—';
 const dl=id=>DB.deals.find(d=>d.id===id);
+const CL=['Машина и аукцион','Доставка до Алматы','Таможня и НДС','Утильсбор','СБКТС, ЭПТС, брокер','СВХ, хранение','Курс и комиссия банка','Бонус менеджера'];
+const utilOf=car=>/BYD|Zeekr/.test(car)?0:/Carnival|Palisade/.test(car)?RT.util[3]:/Tucson|K5|Sportage/.test(car)?RT.util[1]:RT.util[2];
+function costLines(d){const dev=d.dev||[],plan=d.cost-dev.reduce((a,x)=>a+x[1],0),b=60000,u=utilOf(d.car),r=plan-b-u;
+const P=[.665,.061,.245].map(k=>Math.round(r*k));P.push(u,Math.round(r*.02),0);P.push(r-P[0]-P[1]-P[2]-P[4]);P.push(b);
+const F=P.slice();dev.forEach(([i,a])=>F[i]+=a);const sv=DB.svh.find(s=>s.id===d.id),sf=sv?fee(sv):0;F[5]+=sf;
+return CL.map((n,i)=>({n,p:P[i],f:F[i],why:[...dev.filter(x=>x[0]===i).map(x=>x[2]),...(i===5&&sf?[days(-sv.arr-FREE)+' платного хранения']:[])].join('; ')}))}
+const costF=d=>costLines(d).reduce((a,l)=>a+l.f,0);
 const active=()=>DB.deals.filter(d=>!d.fin);
 const mine=L=>role==='owner'?L:L.filter(d=>d.m===role);
 const late=d=>!d.fin&&d.s<7&&d.dd>NORM[d.s];
@@ -370,14 +395,14 @@ function dealsBody(){const L=dealsF();if(!L.length)return'<p class="d">Ниче�
 if(DM==='kan')return `<div class="kan">${GROUPS.map(([t,ss])=>{const c=L.filter(d=>!d.fin&&ss.includes(d.s));return `<div class="col"><h4>${t}<span>${c.length}</span></h4>${c.map(card).join('')}</div>`}).join('')}<div class="col"><h4>Выдано<span>${L.filter(d=>d.fin).length}</span></h4>${L.filter(d=>d.fin).map(card).join('')}</div></div>`;
 return `<div class="t"><div class="tw"><table><thead><tr><th>№</th><th>Машина</th><th>Клиент</th><th>Менеджер</th><th>Этап</th><th class="r">Цена</th><th class="r">Ждём оплату</th><th>Статус</th></tr></thead><tbody>${L.map(d=>`<tr class="c" data-deal="${d.id}"><td>${d.id}</td><td>${esc(d.car)}<small>${esc(d.from)} · VIN ${esc(d.vin)}</small></td><td>${esc(cn(d.cl))}</td><td>${esc(d.m)}</td><td>${d.fin?'Выдана':ST[d.s]}<small>${d.fin?'':days(d.dd)}</small></td><td class="r">${fmt(d.sale)}</td><td class="r">${!d.fin&&d.sale>d.paid?fmt(d.sale-d.paid):'—'}</td><td>${chipOf(d)}</td></tr>`).join('')}</tbody></table></div></div>`}
 function vDeals(){
-return top('Сделки',`${pl(mine(active()).length,'машина','машины','машин')} в работе · нажмите на сделку, чтобы изменить этап, цену или отметить оплату`,`<button class="pb" data-act="newdeal">+ Новая сделка</button>`)+`<div class="bar"><input class="in" id="f-q" placeholder="Поиск: клиент, машина, № сделки, VIN" value="${esc(F.q)}">
+return top('Сделки',`${pl(mine(active()).length,'машина','машины','машин')} в работе · нажмите на сделку, чтобы изменить этап, цену или отметить оплату`,`<div class="acts" style="margin:0"><button class="pb s" data-act="bulk">Сообщить группе</button><button class="pb" data-act="newdeal">+ Новая сделка</button></div>`)+`<div class="bar"><input class="in" id="f-q" placeholder="Поиск: клиент, машина, № сделки, VIN" value="${esc(F.q)}">
 ${sel('f-g',[['all','Все этапы'],...GROUPS.map((g,i)=>[i,g[0]]),['fin','Выданные']],F.g,'Этап')}
 ${sel('f-from',[['all','Все страны'],['Корея','Корея'],['Китай','Китай'],['США','США']],F.from,'Страна')}
 ${sel('f-flag',[['all','Любой статус'],['late','Задержка'],['quiet','Без новостей'],['due','Ждём оплату']],F.flag,'Статус')}
 ${role==='owner'?sel('f-m',[['all','Все менеджеры'],...MGRS.map(m=>[m,m])],F.m,'Менеджер'):''}
 <div class="seg" role="group" aria-label="Вид">${[['kan','Канбан'],['tab','Таблица']].map(([k,t])=>`<button data-act="dmode" data-v="${k}" aria-pressed="${DM===k}">${t}</button>`).join('')}</div></div><div id="res">${dealsBody()}</div>`}
 function dealDr(id){
-const d=dl(id);if(!d)return'';const c=DB.clients.find(x=>x.id===d.cl)||{},mg=d.sale-d.cost,sv=DB.svh.find(s=>s.id===id),r=RISKS.find(x=>x.o===id&&!DB.rdone[x.id]);
+const d=dl(id);if(!d)return'';const CLs=costLines(d),cP=CLs.reduce((a,l)=>a+l.p,0),cF=CLs.reduce((a,l)=>a+l.f,0);const c=DB.clients.find(x=>x.id===d.cl)||{},mg=d.sale-cF,sv=DB.svh.find(s=>s.id===id),r=RISKS.find(x=>x.o===id&&!DB.rdone[x.id]);
 return `<button class="xb" data-act="close" aria-label="Закрыть">×</button>
 <p class="d">№ ${d.id} · из ${d.from==='Китай'?'Китая':d.from==='США'?'США':'Кореи'} · VIN ${esc(d.vin)}</p><h2>${esc(d.car)}</h2>
 <p style="margin-top:6px"><button class="lnk0" data-client="${d.cl}">${esc(c.n)}</button> · ${esc(c.ph)} · менеджер ${esc(d.m)}</p>
@@ -387,10 +412,11 @@ ${d.fin?'':`<div class="acts"><button class="pb" data-act="next" data-id="${id}"
 ${d.why?`<p class="why">${esc(d.why)}</p>`:''}${d.w?`<p class="why" style="color:var(--bad)">${esc(d.w)}</p>`:''}
 ${r?`<div class="t note-${r.lv}"><h3>${esc(r.t)}</h3><p>${esc(r.x)}</p></div>`:''}
 ${sv?`<div class="t"><h3>Терминал СВХ <small>${days(-sv.arr)} на складе</small></h3><p>${SVH_ST[sv.st]}${sv.fail?' · <b style="color:var(--bad)">'+esc(sv.fail)+'</b>':''} · хранение ${fmt(fee(sv))}${sv.slot?' · выдача '+slotTxt(sv.slot):''}</p><button class="lnk" data-go="svh">Открыть терминал</button></div>`:''}
-<div class="t"><h3>Деньги</h3><div class="kv"><span>Цена для клиента</span><span>${fmt(d.sale)}</span><span>Оплачено</span><span>${fmt(d.paid)}</span><span>Ещё получим</span><span>${fmt(Math.max(0,d.sale-d.paid))}</span>${role==='owner'?`<span>Себестоимость</span><span>${fmt(d.cost)}</span><span class="tot">Маржа</span><span class="tot">${fmt(mg)} · ${pct(mg/d.sale)}</span>`:''}</div>
+<div class="t"><h3>Деньги</h3><div class="kv"><span>Цена для клиента</span><span>${fmt(d.sale)}</span><span>Оплачено</span><span>${fmt(d.paid)}</span><span>Ещё получим</span><span>${fmt(Math.max(0,d.sale-d.paid))}</span>${role==='owner'?`<span>Себестоимость по факту</span><span>${fmt(cF)}</span><span class="tot">Маржа</span><span class="tot">${fmt(mg)} · ${pct(mg/d.sale)}</span>`:''}</div>
 ${d.sale>d.paid&&!d.fin?`<div class="pay"><input class="in" id="pay-a" type="number" min="0" aria-label="Сумма оплаты" value="${Math.round(d.sale-d.paid)}">${sel('pay-m',[['Kaspi','Kaspi'],['Счёт ТОО','Счёт ТОО']],'Kaspi','Способ')}<button class="pb" data-act="pay" data-id="${id}">Отметить оплату</button></div>`:''}
 ${d.pays.length?`<ul class="mini">${d.pays.map(p=>`<li><span>${esc(p.d)} · ${esc(p.n)}</span><b>${fmt(p.a)}</b></li>`).join('')}</ul>`:''}
 ${role!=='owner'?'<p class="d" style="margin-top:10px">Себестоимость и маржу видит только владелец.</p>':''}</div>
+${role==='owner'?`<div class="t"><h3>Себестоимость: план и факт <small>${cF>cP?'маржа меньше плана на '+fmt(cF-cP):'всё по плану'}</small></h3><div class="tw"><table><thead><tr><th>Статья</th><th class="r">План</th><th class="r">Факт</th></tr></thead><tbody>${CLs.map(l=>`<tr><td>${l.n}${l.why?`<small style="color:var(--warn)">${esc(l.why)}</small>`:''}</td><td class="r">${fmt(l.p)}</td><td class="r">${l.f>l.p?`<b style="color:var(--warn)">${fmt(l.f)}</b>`:fmt(l.f)}</td></tr>`).join('')}<tr><td><b>Итого</b></td><td class="r"><b>${fmt(cP)}</b></td><td class="r"><b>${fmt(cF)}</b></td></tr></tbody></table></div></div>`:''}
 ${role==='owner'&&!d.fin?`<div class="t"><h3>Условия сделки <small>меняет только владелец</small></h3><div class="fg" style="margin:0 0 12px"><label>Менеджер${sel('e-m',MGRS.map(m=>[m,m]),d.m,'Менеджер')}</label><label>Цена для клиента, ₸<input id="e-sale" type="number" value="${d.sale}"></label></div><button class="pb s" data-act="edit" data-id="${id}">Сохранить</button></div>`:''}
 <div class="t"><h3>История</h3><ul class="hist">${d.hist.slice().reverse().map(h=>`<li><small>${esc(h.d)} · ${esc(h.by)}</small>${esc(h.x)}</li>`).join('')}</ul></div>
 <div class="acts"><button class="pb s" data-act="msg" data-id="${id}">Написать клиенту</button>${role==='owner'?`<button class="pb s" data-act="ping" data-id="${id}">Напомнить менеджеру</button>`:''}</div>`}
@@ -454,7 +480,7 @@ ${ds.map(o=>`<div class="t"><h3>${dsh(dA(o))} <small>${wd(dA(o))}</small></h3><d
 
 /* ---------- Деньги, команда, правила ---------- */
 function vMoney(){
-const fin=DB.deals.filter(d=>d.fin),mg=fin.reduce((a,d)=>a+d.sale-d.cost,0),A=active(),fc=A.reduce((a,d)=>a+d.sale-d.cost,0),fx=42000*467.5*.05,debt=DB.partners.filter(p=>!p.paid).reduce((a,p)=>a+p.a,0);
+const fin=DB.deals.filter(d=>d.fin),mg=fin.reduce((a,d)=>a+d.sale-d.cost,0),A=active(),fc=A.reduce((a,d)=>a+d.sale-costF(d),0),fx=42000*467.5*.05,debt=DB.partners.filter(p=>!p.paid).reduce((a,p)=>a+p.a,0);
 return top('Деньги','Маржа по каждой машине, долги партнёрам и курсовой риск')+`<div class="bento">
 <div class="t"><span class="l">Маржа за месяц</span><span class="n">${mln(mg)}</span><span class="d">в среднем ${mln(mg/Math.max(1,fin.length))} с машины</span></div>
 <div class="t"><span class="l">Маржа в работе</span><span class="n">${mln(fc)}</span><span class="d">если ${pl(A.length,'сделка закроется','сделки закроются','сделок закроются')} по плану</span></div>
@@ -464,7 +490,11 @@ return top('Деньги','Маржа по каждой машине, долги
 <thead><tr><th>Машина</th><th>Менеджер</th><th class="r">Продали</th><th class="r">Себестоимость</th><th class="r">Маржа</th><th class="r">%</th></tr></thead>
 <tbody>${fin.map(d=>`<tr class="c" data-deal="${d.id}"><td>${esc(d.car)}<small>${esc(cn(d.cl))}${d.w?' · <span style="color:var(--bad)">'+esc(d.w)+'</span>':''}</small></td><td>${esc(d.m)}</td><td class="r">${fmt(d.sale)}</td><td class="r">${fmt(d.cost)}</td><td class="r"><b>${fmt(d.sale-d.cost)}</b></td><td class="r"><span class="chip ${d.w?'x':'ok'}">${pct((d.sale-d.cost)/d.sale)}</span></td></tr>`).join('')}</tbody></table></div></div>
 <div class="t w2"><h3>Кому и сколько должны</h3><div class="tw"><table><tbody>${DB.partners.map((p,i)=>`<tr><td>${esc(p.n)}<small>${esc(p.f)}</small></td><td class="r"><b>${fmt(p.a)}</b><small>${p.paid?'оплачено':'до '+dsh(dA(p.due))}</small></td><td class="r">${p.paid?'<span class="chip ok">оплачено</span>':`<button class="pb s sm" data-act="ppaid" data-id="${i}">Оплачено</button>`}</td></tr>`).join('')}</tbody></table></div></div>
-<div class="t w2"><h3>Деньги по неделям</h3>${chart()}</div></div>`}
+${leakTile()}</div>`}
+function leakTile(){const G=CL.map(n=>({n,a:0,it:[]}));
+for(const d of DB.deals)costLines(d).forEach((l,i)=>{if(l.f>l.p){G[i].a+=l.f-l.p;G[i].it.push(`№ ${d.id}${l.why?' — '+l.why:''}`)}});
+const L=G.filter(g=>g.a).sort((a,b)=>b.a-a.a),tot=L.reduce((a,g)=>a+g.a,0);
+return `<div class="t w2"><h3>Где утекает маржа <small>факт выше плана: ${fmt(tot)}</small></h3><ul class="list">${L.map(g=>`<li class="${g.a>=200000?'x':'w'}"><b>${g.n}: ${fmt(g.a)}</b><small>${esc(g.it.join('; '))}</small></li>`).join('')||'<li>Все сделки идут по плану</li>'}</ul></div>`}
 function vTeam(){
 const rows=MGRS.map(m=>{const a=active().filter(d=>d.m===m),f=DB.deals.filter(d=>d.fin&&d.m===m);return{m,a:a.length,f:f.length,mg:f.reduce((s,d)=>s+d.sale-d.cost,0),q:a.filter(d=>d.ud>=3).length,l:a.filter(late).length,...TEAM[m]}});
 return top('Команда','Кто как ведёт клиентов · данные собираются из сделок и чатов сами')+`<div class="bento">${rows.map(r=>`<div class="t w2"><h3>${r.m} <small>менеджер</small></h3>
@@ -483,6 +513,49 @@ return top('Правила и риски',`Система сверяет каж�
 <li><b>1 декабря 2024</b><small>Одна машина в год на человека для личного ввоза</small></li></ul>
 <p class="d" style="margin-top:12px">Ставки по открытым источникам. В рабочей версии их подтверждает таможенный брокер компании.</p></div></div>`}
 
+/* ---------- Партнёры ---------- */
+function vPartners(){
+const P=DB.pr,I=P.flatMap(p=>p.inc),loss=I.filter(i=>i.who==='Мост Авто').reduce((a,i)=>a+i.cost,0),back=I.filter(i=>i.who==='Партнёр возместил').reduce((a,i)=>a+i.cost,0);
+const worst=P.slice().sort((a,b)=>a.ok-b.ok)[0],grp={};P.forEach(p=>(grp[p.t]=grp[p.t]||[]).push(p));
+const adv=Object.entries(grp).filter(([,a])=>a.length>1).map(([t,a])=>{a=a.slice().sort((x,y)=>y.ok-x.ok);const b=a[0],w=a[a.length-1],wl=w.inc.reduce((x,i)=>x+i.cost,0);return `<li class="w"><b>${esc(t)}: отдавать «${esc(b.n)}»</b><small>в срок ${pct(b.ok)} против ${pct(w.ok)} у «${esc(w.n)}»${wl?', у второго потери '+fmt(wl):''}</small></li>`}).join('');
+return top('Партнёры','Обещанные и фактические сроки, ошибки и кто за них заплатил. Нажмите на партнёра, чтобы записать новый случай')+`<div class="bento">
+<div class="t"><span class="l">Партнёров</span><span class="n">${P.length}</span><span class="d">данные за 6 месяцев</span></div>
+<div class="t"><span class="l">Потеряли на их ошибках</span><span class="n ${loss?'warn':''}">${fmt(loss)}</span><span class="d">заплатила компания</span></div>
+<div class="t"><span class="l">Возместили партнёры</span><span class="n">${fmt(back)}</span><span class="d">по актам</span></div>
+<div class="t"><span class="l">Чаще всего подводит</span><span class="n" style="font-size:21px">${esc(worst.n)}</span><span class="d">в срок только ${pct(worst.ok)}</span></div>
+<div class="t w4"><div class="tw"><table><thead><tr><th>Партнёр</th><th class="r">Сделок</th><th class="r">Срок: обещал / факт</th><th>В срок</th><th class="r">Случаев</th><th class="r">Потери</th></tr></thead><tbody>${P.map(p=>{const c=p.inc.filter(i=>i.who==='Мост Авто').reduce((a,i)=>a+i.cost,0);return `<tr class="c" data-partner="${p.id}"><td><b>${esc(p.n)}</b><small>${esc(p.t)} · ${esc(p.c)}</small></td><td class="r">${p.deals}</td><td class="r">${p.prom} / ${p.fact>p.prom?`<b style="color:var(--warn)">${days(p.fact)}</b>`:days(p.fact)}</td><td><span class="chip ${p.ok>=.85?'ok':p.ok>=.65?'':'x'}">${pct(p.ok)}</span></td><td class="r">${p.inc.length||'—'}</td><td class="r">${c?fmt(c):'—'}</td></tr>`}).join('')}</tbody></table></div></div>
+${adv?`<div class="t w4"><h3>Что советует система</h3><ul class="list">${adv}</ul></div>`:''}
+</div>`}
+function partnerDr(id){const p=DB.pr.find(x=>x.id===id);if(!p)return'';
+return `<button class="xb" data-act="close" aria-label="Закрыть">×</button><p class="d">${esc(p.t)} · ${esc(p.c)}</p><h2>${esc(p.n)}</h2>
+<div class="fun" style="margin-top:16px"><div><b>${p.deals}</b><small>${plw(p.deals,'сделка','сделки','сделок')}</small></div><div><b>${days(p.fact)}</b><small>в среднем, обещал ${days(p.prom)}</small></div><div><b>${pct(p.ok)}</b><small>в срок</small></div><div><b>${p.inc.length}</b><small>${plw(p.inc.length,'случай','случая','случаев')}</small></div></div>
+<div class="t"><h3>Случаи</h3><ul class="hist">${p.inc.slice().reverse().map(i=>`<li><small>${esc(i.d)}${i.cost?' · '+fmt(i.cost):''} · ${i.who==='—'?'без потерь':i.who==='Мост Авто'?'заплатили мы':'партнёр возместил'}</small>${esc(i.x)}</li>`).join('')||'<li>Замечаний нет</li>'}</ul></div>
+<div class="t"><h3>Записать случай</h3><div class="fg" style="margin:0 0 12px"><label class="w">Что случилось<input id="pi-x" placeholder="Например: задержали погрузку на 5 дней"></label><label>Сколько стоило, ₸<input id="pi-c" type="number" min="0" value="0"></label><label>Кто заплатил${sel('pi-w',[['Мост Авто','Мы'],['Партнёр возместил','Партнёр возместил'],['—','Без потерь']],'Мост Авто','Кто заплатил')}</label></div><button class="pb" data-act="incadd" data-v="${p.id}">Записать</button></div>`}
+
+/* ---------- Справочник ---------- */
+function vRef(){
+const f=(id,l,v)=>`<label>${l}<input id="${id}" type="number" min="0" step="any" value="${v}"></label>`;
+return top('Справочник ставок','Правила меняются примерно раз в квартал. Меняете цифру здесь — калькулятор в приложении, расчёты менеджеров и склад сразу считают по-новому. Программист не нужен',`<button class="pb" data-act="rsave">Сохранить</button>`)+`<div class="bento">
+<div class="t w2"><h3>Общие</h3><div class="fg" style="margin:0">${f('r-mrp','МРП, ₸',RT.mrp)}${f('r-usd','Курс доллара НБК, ₸',RT.usd)}${f('r-eur','Курс евро НБК, ₸',RT.eur)}${f('r-fee','Услуги компании, ₸',RT.fee)}${f('r-svc','СБКТС, ЭПТС, брокер, ₸',RT.svc)}${f('r-plates','Номера, ₸',RT.plates)}</div></div>
+<div class="t w2"><h3>Склад СВХ</h3><div class="fg" style="margin:0 0 16px">${f('r-free','Бесплатных дней',RT.svhFree)}${f('r-rate','Хранение в сутки, ₸',RT.svhRate)}</div><h3>Утильсбор <small>электромобили — 0 ₸</small></h3><div class="fg" style="margin:0">${['до 1 000 см³','1 001–2 000 см³','2 001–3 000 см³','больше 3 000 см³'].map((l,i)=>f('r-u'+i,l+', ₸',RT.util[i])).join('')}</div></div>
+<div class="t w2"><h3>Регистрационный сбор <small>по возрасту на дату выпуска</small></h3><div class="fg" style="margin:0">${['до 2 лет','2–3 года','старше 3 лет'].map((l,i)=>f('r-g'+i,'Бензин, дизель: '+l,RT.reg[i])+f('r-e'+i,'Электро: '+l,RT.regEv[i])).join('')}</div></div>
+<div class="t w2"><h3>История изменений <small>кто и когда менял</small></h3><ul class="hist">${RT.log.slice().reverse().map(h=>`<li><small>${esc(h.d)} · ${esc(h.by)}</small>${esc(h.x)}</li>`).join('')}</ul>
+<div class="acts"><button class="pb" data-act="rsave">Сохранить изменения</button><button class="pb s" data-act="rreset">Вернуть ставки 2026 года</button></div>
+<p class="d" style="margin-top:10px">Ставки по открытым источникам на декабрь 2026. В рабочей версии их подтверждает таможенный брокер компании.</p></div>
+</div>`}
+
+/* ---------- Сообщение группе ---------- */
+const TPL={sbkts:['Сбой базы СБКТС','База СБКТС сегодня не работает у всех лабораторий Казахстана. Ваша машина в очереди, сроки сдвинутся на 1–3 дня. Хранение на складе в это время оплачивает компания.',5],
+khorgos:['Очередь на границе','На границе в Хоргосе очередь, контейнеры проходят на 5–10 дней дольше. Мы каждый день следим за вашим контейнером и напишем, как только он пройдёт.',3],
+holiday:['Праздничные дни','С 31 декабря по 2 января таможня и спецЦОН не работают. Ваш этап продолжится 3 января, дату выдачи мы уже пересчитали.',5],
+own:['Свой текст','',null]};
+const bulkList=s=>mine(active()).filter(d=>d.s===+s);
+function bulkDr(p){const L=bulkList(p.s);
+return `<button class="xb" data-act="close" aria-label="Закрыть">×</button><h2>Сообщить группе</h2><p class="d" style="margin-top:6px">Сбой базы, очередь на границе, праздники — одно сообщение уходит всем клиентам на этапе. Каждому в его чат, от имени его менеджера.</p>
+<div class="fg"><label>Повод${sel('bk-tp',Object.entries(TPL).map(([k,v])=>[k,v[0]]),p.tp,'Повод')}</label><label>Кому${sel('bk-s',ST.map((x,i)=>[i,x+': '+pl(bulkList(i).length,'машина','машины','машин')]),p.s,'Этап')}</label><label class="w">Текст<textarea id="bk-t" rows="5">${esc(p.t??TPL[p.tp][1])}</textarea></label></div>
+<div class="t"><h3>Получат <small>${pl(L.length,'клиент','клиента','клиентов')}</small></h3><ul class="mini">${L.map(d=>`<li><span>${esc(cn(d.cl))} · ${esc(d.car)}</span><b>${esc(d.m)}</b></li>`).join('')||'<li>На этом этапе машин нет</li>'}</ul></div>
+<button class="pb wide" data-act="bulksend" ${L.length?'':'disabled'}>${L.length?'Отправить '+pl(L.length,'клиенту','клиентам','клиентам'):'Некому отправить'}</button>`}
+
 /* ---------- Поиск ---------- */
 function gsearch(q){q=q.trim().toLowerCase();if(q.length<2)return'';
 const D=mine(DB.deals).filter(d=>[d.car,cn(d.cl),d.id,d.vin].join(' ').toLowerCase().includes(q)).slice(0,5);
@@ -494,9 +567,9 @@ return (D.length?'<h5>Сделки</h5>'+D.map(d=>`<button data-deal="${d.id}">$
 (L.length?'<h5>Заявки</h5>'+L.map(l=>`<button data-go="leads">${esc(l.n)}<small>${esc(l.src)} · ${esc(l.q)}</small></button>`).join(''):'')}
 
 /* ---------- Каркас ---------- */
-const NAV={today:['Сегодня','<path d="M5 6h10M5 12h7M5 18h5"/><path d="M15 16l2.5 2.5L22 14"/>'],sum:['Сводка','<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>'],deals:['Сделки','<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>'],leads:['Заявки','<path d="M4 13l2.5-7h11L20 13v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>'],clients:['Клиенты','<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.4 0 4 1.6 4.6 4.5"/>'],svh:['Терминал СВХ','<path d="M3 10l9-6 9 6v10H3z"/><path d="M7 20v-6h10v6M7 17h10"/>'],money:['Деньги','<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M15 15h3"/>'],team:['Команда','<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 3.8-6 7-6s6 2 7 6"/>'],rules:['Правила и риски','<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>']};
-const navFor=()=>role==='owner'?['today','sum','deals','leads','clients','svh','money','team','rules']:['today','deals','leads','clients','svh'];
-const V={today:vToday,sum:vSum,deals:vDeals,leads:vLeads,clients:vClients,svh:vSvh,money:vMoney,team:vTeam,rules:vRules};
+const NAV={partners:['Партнёры','<circle cx="6.5" cy="12" r="2.8"/><circle cx="17.5" cy="6.5" r="2.8"/><circle cx="17.5" cy="17.5" r="2.8"/><path d="M9 10.7l6-3M9 13.3l6 3"/>'],ref:['Справочник ставок','<path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5z"/><path d="M5 20.5A2.5 2.5 0 0 1 7.5 18H19v3H7.5M9 7.5h6M9 11h4"/>'],today:['Сегодня','<path d="M5 6h10M5 12h7M5 18h5"/><path d="M15 16l2.5 2.5L22 14"/>'],sum:['Сводка','<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>'],deals:['Сделки','<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>'],leads:['Заявки','<path d="M4 13l2.5-7h11L20 13v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>'],clients:['Клиенты','<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.4 0 4 1.6 4.6 4.5"/>'],svh:['Терминал СВХ','<path d="M3 10l9-6 9 6v10H3z"/><path d="M7 20v-6h10v6M7 17h10"/>'],money:['Деньги','<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M15 15h3"/>'],team:['Команда','<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 3.8-6 7-6s6 2 7 6"/>'],rules:['Правила и риски','<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>']};
+const navFor=()=>role==='owner'?['today','sum','deals','leads','clients','svh','money','partners','team','rules','ref']:['today','deals','leads','clients','svh'];
+const V={today:vToday,sum:vSum,deals:vDeals,leads:vLeads,clients:vClients,svh:vSvh,money:vMoney,partners:vPartners,team:vTeam,rules:vRules,ref:vRef};
 let lastV='';
 function render(){
 const nv=navFor();if(!nv.includes(view)){view='today';history.replaceState(null,'','#today')}
@@ -506,7 +579,7 @@ $('#nav').innerHTML=nv.map(k=>`<button class="nav" data-go="${k}" aria-current="
 $('#dt').textContent=dsh(T0)+', '+wd(T0);
 const v=$('#view');v.innerHTML=V[view]();v.classList.toggle('rise',view!==lastV);if(view!==lastV){window.scrollTo(0,0);lastV=view}
 document.title=NAV[view][0]+' — Мост Авто'}
-function renderDr(){if(!DR)return;$('#dr-in').innerHTML=DR.t==='deal'?dealDr(DR.id):DR.t==='client'?clientDr(DR.id):DR.t==='new'?newDr(DR.p||{}):DR.t==='slot'?slotDr(DR.id):''}
+function renderDr(){if(!DR)return;$('#dr-in').innerHTML=DR.t==='partner'?partnerDr(DR.id):DR.t==='bulk'?bulkDr(DR.p):DR.t==='deal'?dealDr(DR.id):DR.t==='client'?clientDr(DR.id):DR.t==='new'?newDr(DR.p||{}):DR.t==='slot'?slotDr(DR.id):''}
 function openDr(t,id,p){DR={t,id,p};renderDr();$('#dr').hidden=false;$('#gr').hidden=true;setTimeout(()=>$('#dr-in .xb')?.focus(),0)}
 function closeDr(){DR=null;$('#dr').hidden=true}
 const upd=()=>{save();renderDr();render()};
@@ -527,7 +600,7 @@ const D=id!==undefined&&id!==''?dl(+id):null,S=id!==undefined?DB.svh.find(x=>x.i
 switch(a){
 case'role':role=v;try{localStorage.setItem(KEY+'-role',v)}catch(e){}F.m='all';closeDr();render();toast(v==='owner'?'Вы вошли как владелец: видно всё, включая маржу':'Вы вошли как менеджер '+v+': видны только ваши сделки');break;
 case'close':closeDr();break;
-case'reset':DB=seed();save();closeDr();render();toast('Демо сброшено к началу');break;
+case'reset':DB=seed();save();RT=JSON.parse(JSON.stringify(RDEF));FREE=RT.svhFree;RATE=RT.svhRate;try{localStorage.removeItem(RKEY)}catch(e){}closeDr();render();toast('Демо сброшено к началу');break;
 case'newdeal':openDr('new',0,{m:role==='owner'?MGRS[0]:role});break;
 case'newfor':openDr('new',0,{cl:+id,m:role==='owner'?MGRS[0]:role});break;
 case'create':create(v);break;
@@ -557,6 +630,21 @@ case'sv-book':if(!S)break;{const d=dl(S.id);S.slot=v;d.ud=0;d.hist.push(H('За�
 case'sv-out':if(!S)break;{const d=dl(S.id);DB.svh=DB.svh.filter(x=>x!==S);d.s=6;d.dd=0;d.ud=0;d.hist.push(H('Забрали со склада СВХ, этап «Учёт»'));upd();toast(`${d.car} забрали со склада. Хранение: ${fmt(fee(S))}`)}break;
 case'sv-in':if(!D)break;D.s=4;D.dd=0;D.ud=0;D.why='';D.hist.push(H('Принята на склад СВХ'));DB.svh.push({id:D.id,arr:0,st:0,slot:''});upd();toast(`${D.car} принята на склад. Клиенту ушло уведомление`);break;
 case'rfix':DB.rdone[v]=1;save();render();toast('Менеджер получил задачу, клиенту ушло сообщение с пересчётом');break;
+case'bulk':openDr('bulk',0,{tp:'sbkts',s:5});break;
+case'bulksend':{const L=bulkList(DR.p.s),tx=($('#bk-t')?.value||'').trim();if(!tx){toast('Напишите текст сообщения');break}
+L.forEach(d=>{d.ud=0;d.hist.push(H('Сообщение группе: '+(tx.length>90?tx.slice(0,90)+'…':tx)))});closeDr();save();render();toast(`Сообщение ушло ${pl(L.length,'клиенту','клиентам','клиентам')}. Задачи «написать клиенту» по ним закрыты`);break}
+case'incadd':{const p=DB.pr.find(x=>x.id===v),x=($('#pi-x')?.value||'').trim();if(!p)break;if(!x){toast('Опишите, что случилось');$('#pi-x')?.focus();break}
+const cost=+($('#pi-c')?.value||0)||0,w=$('#pi-w').value;p.inc.push({d:dsh(new Date()),x,cost,who:w});if(w!=='—')p.ok=Math.max(0,+(p.ok-.03).toFixed(2));upd();toast('Случай записан и учтён в рейтинге партнёра');break}
+case'rsave':{const g=id=>Number($('#'+id)?.value);
+const N={mrp:g('r-mrp'),usd:g('r-usd'),eur:g('r-eur'),fee:g('r-fee'),svc:g('r-svc'),plates:g('r-plates'),svhFree:g('r-free'),svhRate:g('r-rate'),util:[0,1,2,3].map(i=>g('r-u'+i)),reg:[0,1,2].map(i=>g('r-g'+i)),regEv:[0,1,2].map(i=>g('r-e'+i))};
+if(Object.values(N).flat().some(x=>!(x>=0))||!(N.usd>0)||!(N.mrp>0)){toast('Проверьте цифры: есть пустое или неверное поле');break}
+const LB={mrp:'МРП',usd:'Курс доллара',eur:'Курс евро',fee:'Услуги компании',svc:'СБКТС, ЭПТС, брокер',plates:'Номера',svhFree:'Бесплатных дней на СВХ',svhRate:'Хранение в сутки'},ch=[];
+for(const k in LB)if(N[k]!==RT[k])ch.push(`${LB[k]}: ${num(RT[k])} → ${num(N[k])}`);
+for(const[k,l]of[['util','Утильсбор'],['reg','Регсбор'],['regEv','Регсбор для электро']])if(N[k].join()!==RT[k].join())ch.push(l+': '+N[k].map(num).join(' / '));
+if(!ch.length){toast('Изменений нет');break}
+Object.assign(RT,N);RT.log=[...RT.log,{d:dsh(new Date())+', '+now(),by:who(),x:ch.join('; ')}];FREE=RT.svhFree;RATE=RT.svhRate;
+try{localStorage.setItem(RKEY,JSON.stringify(RT))}catch(e){}render();toast('Ставки сохранены. Калькулятор в мини-приложении уже считает по ним');break}
+case'rreset':RT=JSON.parse(JSON.stringify(RDEF));FREE=RT.svhFree;RATE=RT.svhRate;try{localStorage.removeItem(RKEY)}catch(e){}render();toast('Вернули ставки 2026 года');break;
 case'ppaid':DB.partners[+id].paid=1;save();render();toast('Платёж партнёру отмечен');break}}
 
 document.addEventListener('click',e=>{const t=e.target;
@@ -565,13 +653,17 @@ if(t.id==='dr'){closeDr();return}
 const a=t.closest('[data-act]');if(a){e.preventDefault();act(a.dataset.act,a.dataset.id,a.dataset.v);return}
 const g=t.closest('[data-go]');if(g){e.preventDefault();closeDr();$('#gr').hidden=true;if(location.hash.slice(1)===g.dataset.go)render();else location.hash=g.dataset.go;return}
 const d=t.closest('[data-deal]');if(d){openDr('deal',+d.dataset.deal);return}
-const c=t.closest('[data-client]');if(c){openDr('client',+c.dataset.client);return}});
+const c=t.closest('[data-client]');if(c){openDr('client',+c.dataset.client);return}
+const pp=t.closest('[data-partner]');if(pp){openDr('partner',pp.dataset.partner);return}});
 document.addEventListener('input',e=>{const t=e.target;
 if(t.id==='gq'){const h=gsearch(t.value),r=$('#gr');r.innerHTML=h;r.hidden=!h;return}
 if(t.id==='f-q'){F.q=t.value;$('#res').innerHTML=dealsBody();return}
 if(t.id==='l-q'){LF.q=t.value;$('#res').innerHTML=leadsBody();return}
 if(t.id==='c-q'){CQ=t.value;$('#res').innerHTML=clientsBody()}});
-document.addEventListener('change',e=>{const k={'f-g':'g','f-from':'from','f-flag':'flag','f-m':'m'}[e.target.id];if(k){F[k]=e.target.value;$('#res').innerHTML=dealsBody()}});
+document.addEventListener('change',e=>{const id=e.target.id;
+if(id==='bk-tp'&&DR){DR.p.tp=e.target.value;const z=TPL[DR.p.tp][2];if(z!==null)DR.p.s=z;DR.p.t=undefined;renderDr();return}
+if(id==='bk-s'&&DR){DR.p.s=+e.target.value;DR.p.t=$('#bk-t').value;renderDr();return}
+const k={'f-g':'g','f-from':'from','f-flag':'flag','f-m':'m'}[e.target.id];if(k){F[k]=e.target.value;$('#res').innerHTML=dealsBody()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDr();$('#gr').hidden=true}
 if(e.key==='Enter'&&e.target.id==='nt-t')act('addtask');
 if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();$('#gq').focus()}});
