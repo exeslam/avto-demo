@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Мост Авто — система владельца</title>
+<title>Мост Авто — система</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -12,37 +12,61 @@
 --disp:"SF Pro Display",-apple-system,BlinkMacSystemFont,Onest,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text",Onest,system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
-button{font:inherit;color:inherit}
-h1,h2,h3,h4{margin:0;line-height:1.15}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,h4,h5{margin:0;line-height:1.15}
 p{margin:0}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
-.side{position:sticky;top:0;height:100vh;padding:20px 14px;border-right:1px solid var(--line);background:rgb(255 255 255/.72);backdrop-filter:blur(20px);display:flex;flex-direction:column;gap:2px}
-.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 20px}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;padding:18px 14px;border-right:1px solid var(--line);background:rgb(255 255 255/.72);backdrop-filter:blur(20px);display:flex;flex-direction:column;gap:2px;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 6px 16px}
 .brand svg{width:36px;height:36px;flex:none}
 .brand b{display:block;font-size:15px}
 .brand small{display:block;color:var(--mute);font-size:12px}
-.nav{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:10px;background:none;cursor:pointer;font-weight:500;text-align:left}
+.rolew{margin:0 2px 14px}
+.rolew small{display:block;font-size:11px;color:var(--mute);margin:0 4px 6px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+#role{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:rgb(118 118 128/.12);border-radius:10px;padding:3px}
+#role button{border:0;background:none;padding:6px 2px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
+#role button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.nav{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:10px;background:none;cursor:pointer;font-weight:500;text-align:left}
 .nav svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav:hover{background:var(--card2)}
 .nav[aria-current=page]{background:#e8f0fb;color:var(--acc);font-weight:600}
 .nav em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;background:#ff3b30;color:#fff;border-radius:10px;padding:1px 7px}
-.foot{margin-top:auto;display:grid;gap:8px}
+.nav em.b{background:var(--acc)}
+.foot{margin-top:auto;display:grid;gap:8px;padding-top:14px}
 .foot p{font-size:12px;color:var(--mute);padding:0 6px}
-.pb{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 18px;border:0;border-radius:980px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.pb{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 18px;border:0;border-radius:980px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform .15s}
+.pb:active{transform:scale(.97)}
 .pb.s{background:#e8f0fb;color:var(--acc)}
-main{padding:28px 32px 56px;max-width:1280px;width:100%}
-.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.pb.sm{min-height:32px;padding:0 12px;font-size:13px}
+.pb.wide{width:100%;margin-top:6px}
+.tb{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;padding:12px 32px;background:rgb(245 245 247/.82);backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+.gs{position:relative;flex:1;max-width:520px}
+.gs svg{position:absolute;left:11px;top:11px;width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}
+.gs input{width:100%;min-height:40px;padding:8px 14px 8px 36px;border:0;border-radius:12px;background:rgb(118 118 128/.12)}
+.gs input:focus{outline:2px solid var(--acc);background:#fff}
+#gr{position:absolute;top:46px;left:0;right:0;background:#fff;border-radius:16px;box-shadow:0 24px 60px -20px rgb(0 0 0/.35);padding:8px;max-height:440px;overflow:auto}
+#gr[hidden]{display:none}
+#gr h5{margin:8px 10px 4px;font-size:12px;color:var(--mute);font-weight:600}
+#gr button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:10px;cursor:pointer}
+#gr button:hover{background:var(--card2)}
+#gr small{display:block;color:var(--mute);font-size:12px}
+.dt{color:var(--mute);font-size:14px;white-space:nowrap;margin-left:auto}
+#view{padding:24px 32px 56px;max-width:1300px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
 .top h1{font-family:var(--disp);font-size:34px;font-weight:700;letter-spacing:-.03em}
 .top p{color:var(--mute);margin-top:4px}
 .seg{display:inline-flex;background:rgb(118 118 128/.12);border-radius:10px;padding:3px}
 .seg button{border:0;background:none;padding:6px 14px;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer}
 .seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.in,select{min-height:38px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.bar .in{flex:1 1 260px}
 .bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.t{background:var(--card);border-radius:24px;padding:20px;box-shadow:0 1px 2px rgb(0 0 0/.04);animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
+.t{background:var(--card);border-radius:24px;padding:20px;box-shadow:0 1px 2px rgb(0 0 0/.04)}
 .t.w2{grid-column:span 2}.t.w3{grid-column:span 3}.t.w4{grid-column:1/-1}
-.bento .t:nth-child(2){animation-delay:.03s}.bento .t:nth-child(3){animation-delay:.06s}.bento .t:nth-child(4){animation-delay:.09s}.bento .t:nth-child(n+5){animation-delay:.12s}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.t.x,.note-x{box-shadow:inset 4px 0 0 #ff3b30}
+.note-w{box-shadow:inset 4px 0 0 #ff9500}
 .l{display:block;color:var(--mute);font-size:13px;font-weight:500}
 .n{display:block;font-family:var(--disp);font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
 .n.warn{color:var(--warn)}
@@ -58,17 +82,31 @@ main{padding:28px 32px 56px;max-width:1280px;width:100%}
 .list b{display:block}
 .list small{display:block;color:var(--mute);font-size:13px}
 .list p{font-size:14px;margin-top:4px}
-.why{color:var(--warn);font-weight:600;font-size:14px;margin-top:4px}
-.lnk{border:0;background:none;color:var(--acc);font-weight:600;cursor:pointer;padding:6px 0 0}
+.why{color:var(--warn);font-weight:600;font-size:14px;margin-top:6px}
+.lnk{border:0;background:none;color:var(--acc);font-weight:600;cursor:pointer;padding:6px 0 0;white-space:nowrap}
 .lnk::after{content:" ›"}
+.lnk0{border:0;background:none;padding:0;color:var(--acc);font-weight:600;cursor:pointer;text-align:left}
+.tasks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tasks li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--card2)}
+.tasks li.x{box-shadow:inset 4px 0 0 #ff3b30}
+.tasks li.w{box-shadow:inset 4px 0 0 #ff9500}
+.tasks li.done{opacity:.5}
+.tasks li.done b{text-decoration:line-through}
+.tasks b{display:block;font-weight:600}
+.tasks small{display:block;color:var(--mute);font-size:13px}
+.tick{width:24px;height:24px;border-radius:50%;border:2px solid #c7c7cc;background:#fff;cursor:pointer;padding:0;display:grid;place-items:center}
+.tick[aria-pressed=true]{background:#34c759;border-color:#34c759}
+.tick[aria-pressed=true]::after{content:"";width:10px;height:6px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
+.addt{display:flex;gap:8px;flex-wrap:wrap}
+.addt .in{flex:1 1 280px}
 .hb{display:grid;gap:12px}
-.hb div{display:grid;grid-template-columns:100px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:14px}
+.hb div{display:grid;grid-template-columns:110px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:14px}
 .hb .b{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
 .hb .b i{display:block;height:100%;background:var(--acc);border-radius:5px}
 .hb em{font-style:normal;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
 .fun{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .fun div{background:var(--card2);border-radius:16px;padding:12px}
-.fun b{display:block;font-family:var(--disp);font-size:26px;font-weight:700;letter-spacing:-.02em}
+.fun b{display:block;font-family:var(--disp);font-size:24px;font-weight:700;letter-spacing:-.02em}
 .fun small{display:block;color:var(--mute);font-size:12px;line-height:1.3}
 .chart svg{display:block;width:100%;height:auto}
 .legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:10px;flex-wrap:wrap}
@@ -76,7 +114,7 @@ main{padding:28px 32px 56px;max-width:1280px;width:100%}
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;font-weight:600;color:var(--mute);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:12px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+td{padding:12px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:middle}
 tr:last-child td{border-bottom:0}
 .r{text-align:right}
 td small{display:block;color:var(--mute);font-size:12px}
@@ -85,7 +123,7 @@ tbody tr.c:hover td{background:var(--card2)}
 .chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:980px;background:#fff4e5;color:#c93400;white-space:nowrap}
 .chip.ok{background:#e8f7ed;color:#1d7a36}
 .chip.x{background:#ffeceb;color:#d70015}
-.chip.n{background:var(--card2);color:var(--mute)}
+.chip.g{background:var(--card2);color:var(--mute)}
 .kan{display:grid;grid-template-columns:repeat(5,minmax(230px,1fr));gap:14px;overflow-x:auto;padding-bottom:8px}
 .col{background:#ebebf0;border-radius:22px;padding:12px;min-height:320px}
 .col h4{margin:4px 6px 12px;font-size:14px;display:flex;justify-content:space-between;gap:6px}
@@ -95,40 +133,68 @@ tbody tr.c:hover td{background:var(--card2)}
 .card b{display:block;font-size:14px}
 .card small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .card .row{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:600;flex-wrap:wrap}
-.fl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.lead .lh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.lead p{margin-top:8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pipe{display:grid;grid-template-columns:repeat(5,16px);gap:3px;margin-bottom:5px}
+.pipe i{height:6px;border-radius:3px;background:var(--line)}
+.pipe i.f{background:#34c759}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.slot{min-height:40px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font-weight:600}
+.slot[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.slot:disabled{opacity:.35;cursor:not-allowed}
 .dr{position:fixed;inset:0;background:rgb(0 0 0/.22);backdrop-filter:blur(3px);display:flex;justify-content:flex-end;z-index:9}
 .dr[hidden]{display:none}
-.dr-in{width:min(480px,100%);height:100%;overflow:auto;background:var(--bg);padding:24px;animation:sl .3s cubic-bezier(.2,.8,.2,1)}
+.dr-in{width:min(500px,100%);height:100%;overflow:auto;background:var(--bg);padding:24px;animation:sl .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes sl{from{transform:translateX(40px);opacity:.5}to{transform:none;opacity:1}}
 .dr-in h2{font-family:var(--disp);font-size:26px;font-weight:700;letter-spacing:-.02em}
-.dr-in .t{margin-top:14px;animation:none}
-.x{float:right;width:36px;height:36px;border:0;border-radius:50%;background:#e5e5ea;cursor:pointer;font-size:18px;line-height:1}
-.steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:14px 0 8px}
+.dr-in .t{margin-top:14px}
+.dr-in .fun b{font-size:19px}
+.xb{float:right;width:36px;height:36px;border:0;border-radius:50%;background:#e5e5ea;cursor:pointer;font-size:18px;line-height:1}
+.steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:16px 0 10px}
 .steps i{height:6px;border-radius:3px;background:var(--line)}
 .steps i.f{background:#34c759}
 .steps i.c{background:var(--acc)}
+.stg{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
 .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;font-size:14px}
 .kv>:nth-child(even){font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
 .kv .tot{border-top:1px solid var(--line);padding-top:10px}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.fg label{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+.fg .w{grid-column:1/-1}
+.fg input,.fg select{min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.pay{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pay input{flex:1 1 140px}
+.mini{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font-size:13px}
+.mini li{display:flex;justify-content:space-between;gap:8px}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:14px}
+.hist small{display:block;color:var(--mute);font-size:12px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:10;max-width:90vw}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.rise>*{animation:rise .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:1100px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.t.w3{grid-column:1/-1}}
-@media(max-width:780px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}.brand{width:100%;padding-bottom:6px}.nav{width:auto}.foot{display:none}main{padding:20px 16px 40px}.bento{grid-template-columns:1fr}.t.w2,.t.w3{grid-column:auto}.fun{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:780px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}.brand{width:100%;padding-bottom:6px}.rolew{width:100%}.nav{width:auto}.foot{display:none}.tb{padding:10px 16px}.dt{display:none}#view{padding:16px 16px 40px}.bento{grid-template-columns:1fr}.t.w2,.t.w3{grid-column:auto}.fun{grid-template-columns:repeat(2,minmax(0,1fr))}.fg{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="shell">
 <aside class="side">
-<div class="brand"><svg viewBox="0 0 38 38" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2997ff"/><stop offset="1" stop-color="#0071e3"/></linearGradient></defs><rect width="38" height="38" rx="12" fill="url(#lg)"/><path d="M8 25c3-8 7-12 11-12s8 4 11 12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M6 26h26M13 26v-6M25 26v-6M19 26v-9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><div><b>Мост Авто</b><small>система владельца</small></div></div>
+<div class="brand"><svg viewBox="0 0 38 38" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2997ff"/><stop offset="1" stop-color="#0071e3"/></linearGradient></defs><rect width="38" height="38" rx="12" fill="url(#lg)"/><path d="M8 25c3-8 7-12 11-12s8 4 11 12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M6 26h26M13 26v-6M25 26v-6M19 26v-9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><div><b>Мост Авто</b><small>рабочая система</small></div></div>
+<div class="rolew"><small>Вы вошли как</small><div id="role" role="group" aria-label="Роль"></div></div>
 <nav id="nav" aria-label="Разделы"></nav>
 <div class="foot">
-<p>Демо: компания, клиенты и суммы вымышлены.</p>
-<a class="pb s" href="index.html#owner">Мини-приложение</a>
+<p>Демо: компания, клиенты и суммы вымышлены. Изменения сохраняются в этом браузере.</p>
+<a class="pb s" href="index.html">Мини-приложение</a>
+<button class="pb s" data-act="reset">Сбросить демо</button>
 </div>
 </aside>
-<main id="main"></main>
+<main>
+<div class="tb"><div class="gs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="gq" placeholder="Найти клиента, машину, № сделки, VIN, телефон" autocomplete="off" aria-label="Поиск"><div id="gr" hidden></div></div><span class="dt" id="dt"></span><button class="pb" data-act="newdeal">+ Сделка</button></div>
+<div id="view"></div>
+</main>
 </div>
 <div class="dr" id="dr" hidden><div class="dr-in" role="dialog" aria-modal="true" id="dr-in"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -136,127 +202,278 @@ tbody tr.c:hover td{background:var(--card2)}
 <script>
 {
 const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const fmt=n=>Math.round(n).toLocaleString('ru-RU')+' ₸';
 const mln=n=>(n/1e6).toLocaleString('ru-RU',{maximumFractionDigits:1})+' млн ₸';
 const pct=n=>(n*100).toLocaleString('ru-RU',{maximumFractionDigits:1})+'%';
 function pl(n,a,b,c){const x=n%10,y=n%100;return n+' '+(x===1&&y!==11?a:x>=2&&x<=4&&(y<12||y>14)?b:c)}
 const days=n=>pl(n,'день','дня','дней');
+const plw=(n,a,b,c)=>pl(n,a,b,c).replace(/^\S+ /,'');
+const T0=new Date();T0.setHours(9,0,0,0);
+const dA=n=>new Date(T0.getTime()+n*864e5);
+const dsh=d=>d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+const wd=d=>d.toLocaleDateString('ru-RU',{weekday:'short'});
+const now=()=>new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
 
 const ST=['Договор','Покупка','Отправка','В пути','Прибыла','Оформление','Учёт','Выдача'];
 const NORM=[3,10,7,25,3,10,5,3];
-const COLS=[['Договор и покупка',[0,1]],['В пути',[2,3]],['Таможня и СБКТС',[4,5]],['Учёт и выдача',[6,7]]];
-const O=[
-[1047,'Айдар К.','Hyundai Santa Fe 2024','Корея',5,'Айгерим',21161250,20240000,14260000,4,0],
-[1052,'Мадина С.','Kia Sorento 2023','Корея',3,'Айгерим',19850000,18900000,15900000,31,5,'Контейнер K-2 стоит на досмотре на границе'],
-[1075,'Руслан Т.','Hyundai Tucson 2024','Корея',3,'Данияр',15400000,14560000,12300000,12,1],
-[1078,'Жанна Е.','Kia K5 2023','Корея',3,'Айгерим',14900000,14020000,11900000,12,6],
-[1058,'Алия Б.','BYD Song Plus 2025','Китай',3,'Данияр',12700000,11850000,12700000,6,2,'',1],
-[1069,'Арман Ж.','Zeekr 001 2025','Китай',3,'Айгерим',23400000,22300000,23400000,6,4,'',1],
-[1055,'Ержан Т.','Genesis GV70 2022','Корея',1,'Данияр',21800000,20850000,6000000,3,1],
-[1061,'Тимур Н.','Kia Carnival 2021','Корея',0,'Айгерим',21600000,20700000,2000000,1,0],
-[1063,'Нурлан А.','Hyundai Palisade 2023','Корея',4,'Данияр',24900000,23800000,19000000,2,1],
-[1066,'Сауле М.','Kia Carnival 2024','Корея',5,'Данияр',26300000,25150000,18400000,14,4,'Не прошла лабораторию СБКТС, ждём повторную проверку'],
-[1072,'Дана Е.','Hyundai Tucson 2024','Корея',6,'Данияр',15300000,14480000,15090000,3,0]
-].map(([id,c,car,from,s,m,sale,cost,paid,dd,ud,why,ev])=>({id,c,car,from,s,m,sale,cost,paid,dd,ud,why,ev}));
-const DONE=[
-['Hyundai Palisade 2023','Ерлан Б.','Айгерим',24800000,23650000],
-['Kia K8 2023','Гульнара С.','Айгерим',18900000,18050000],
-['Hyundai Tucson 2024','Олжас К.','Данияр',15400000,14560000],
-['Genesis G80 2022','Марат Д.','Айгерим',27300000,26480000,'Ошибка в расчёте пошлины съела 420 тыс. ₸'],
-['Kia Sportage 2024','Асель Н.','Данияр',14200000,13190000],
-['BYD Han 2025','Ильяс Т.','Айгерим',17600000,16700000]].map(([car,c,m,sale,cost,w])=>({car,c,m,sale,cost,w,mg:sale-cost}));
-const PARTNERS=[['Агент в Корее (Сеул)','за 3 машины контейнера K-2',8600000,'до 25 декабря'],['Ж/д перевозчик','контейнеры K-2 и C-1',2350000,'до 28 декабря'],['Таможенный брокер','5 деклараций',380000,'до 30 декабря'],['Лаборатория СБКТС','3 машины',160000,'частично оплачено']];
+const GROUPS=[['Договор и покупка',[0,1]],['В пути',[2,3]],['СВХ и таможня',[4,5]],['Учёт и выдача',[6,7]]];
+const SVH_ST=['Прибыла на СВХ','Осмотр пройден','СБКТС получен','Декларация подана','Выпуск разрешён'];
+const SVH_NEXT=['Осмотр пройден','СБКТС получен','Декларация подана','Выпуск разрешён'];
+const FREE=3,RATE=4000;
+const MGRS=['Айгерим','Данияр'];
+const TEAM={'Айгерим':{rep:14,conv:.31},'Данияр':{rep:41,conv:.22}};
 const RISKS=[
-{id:'r1',o:1075,lv:'w',t:'Tucson 2024: почти 3 года',x:'3 года исполнится 1 февраля, выпуск по плану 25 января. Опоздание на неделю — и регистрация вырастет с 216 250 до 2 162 500 ₸.',sum:1946250,a:'Предупредить клиента'},
+{id:'r1',o:1075,lv:'w',t:'Tucson 2024: почти 3 года',x:'3 года исполнится 1 февраля, выпуск по плану 25 января. Опоздание на неделю — и регистрация вырастет с 216 250 до 2 162 500 ₸.',sum:1946250,a:'Предупредить клиента и ускорить выпуск'},
 {id:'r2',o:1061,lv:'x',t:'Carnival 2021: личный ввоз закрыт',x:'С 30 декабря лично ввозят только машины до 5 лет и Евро-5. Договор под личный ввоз — оформить через ТОО и пересчитать цену до оплаты.',sum:0,a:'Пересчитать договор'},
-{id:'r3',o:1078,lv:'x',t:'Kia K5: второй ввоз клиента за год',x:'Клиент уже ввозил машину в марте 2026. Второй личный ввоз в году не оформят — только через компанию.',sum:0,a:'Перевести на ТОО'},
+{id:'r3',o:1078,lv:'x',t:'Kia K5: второй ввоз клиента за год',x:'Клиент уже ввозил машину в марте 2026. Второй личный ввоз в году не оформят — только через компанию.',sum:0,a:'Перевести на ввоз через ТОО'},
 {id:'r4',o:1055,lv:'w',t:'GV70 2022: запас до 5 лет — 2 месяца',x:'К выпуску машине будет 4 года 10 мес. Задержка больше 2 месяцев закроет личный ввоз.',sum:0,a:'Поставить контроль сроков'}];
 const WEEKS=['44','45','46','47','48','49','50','51'];
 const CIN=[18.2,24.1,15.4,31.0,22.3,27.5,19.1,26.4],COUT=[16.0,21.3,17.2,26.1,20.4,25.2,18.3,23.1];
 const SRC=[['Instagram',28],['WhatsApp',14],['2ГИС',9],['Kolesa',8],['Калькулятор',5]];
-const TEAM={'Айгерим':{rep:14,conv:.31},'Данияр':{rep:41,conv:.22}};
-const IC={sum:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>',deals:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',money:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M15 15h3"/>',team:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.4 0 4 1.6 4.6 4.5"/>',rules:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>'};
-const late=o=>o.s<7&&o.dd>NORM[o.s];
-const done={};
-let view=(location.hash.slice(1)||'sum'),mf='all';
-const VIEWS=[['sum','Сводка'],['deals','Сделки'],['money','Деньги'],['team','Команда'],['rules','Правила и риски']];
 
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),3000)}
-const mgSum=DONE.reduce((a,d)=>a+d.mg,0),debt=PARTNERS.reduce((a,p)=>a+p[2],0);
-const toGet=O.reduce((a,o)=>a+o.sale-o.paid,0),prepaid=O.reduce((a,o)=>a+Math.max(0,o.paid-(o.s>=2?o.cost*.68:0)),0);
-const openR=()=>RISKS.filter(r=>!done[r.id]);
+function seed(){
+const CN=['Айдар К.','Мадина С.','Руслан Т.','Жанна Е.','Алия Б.','Арман Ж.','Ержан Т.','Тимур Н.','Нурлан А.','Сауле М.','Дана Е.','Ерлан Б.','Гульнара С.','Олжас К.','Марат Д.','Асель Н.','Ильяс Т.'];
+const CS=['Instagram','WhatsApp','2ГИС','Instagram','Kolesa','Instagram','Рекомендация','WhatsApp','Instagram','2ГИС','Калькулятор','Kolesa','Instagram','WhatsApp','Рекомендация','Instagram','2ГИС'];
+const clients=CN.map((n,i)=>({id:i+1,n,ph:`+7 70${1+i%8} 555 ${11+i} ${40+i*3}`,src:CS[i]}));
+const D=[
+[1047,1,'Hyundai Santa Fe 2024','KMHS…8841','Корея',5,'Айгерим',21161250,20240000,14260000,4,0],
+[1052,2,'Kia Sorento 2023','KNAP…5520','Корея',3,'Айгерим',19850000,18900000,15900000,31,5,'Контейнер K-2 стоит на досмотре на границе'],
+[1075,3,'Hyundai Tucson 2024','KMHJ…7713','Корея',3,'Данияр',15400000,14560000,12300000,12,1],
+[1078,4,'Kia K5 2023','KNAG…3307','Корея',3,'Айгерим',14900000,14020000,11900000,12,6],
+[1058,5,'BYD Song Plus 2025','LGXC…1846','Китай',3,'Данияр',12700000,11850000,12700000,6,2],
+[1069,6,'Zeekr 001 2025','L6T7…0291','Китай',3,'Айгерим',23400000,22300000,23400000,6,4],
+[1055,7,'Genesis GV70 2022','KMUH…6624','Корея',1,'Данияр',21800000,20850000,6000000,3,1],
+[1061,8,'Kia Carnival 2021','KNAM…4410','Корея',0,'Айгерим',21600000,20700000,2000000,1,0],
+[1063,9,'Hyundai Palisade 2023','KM8R…9932','Корея',4,'Данияр',24900000,23800000,19000000,2,1],
+[1066,10,'Kia Carnival 2024','KNAM…7158','Корея',5,'Данияр',26300000,25150000,18400000,14,4,'Не прошла лабораторию СБКТС, ждём повторную проверку'],
+[1072,11,'Hyundai Tucson 2024','KMHJ…2209','Корея',6,'Данияр',15300000,14480000,15090000,3,0],
+[1031,12,'Hyundai Palisade 2023','KMHR…3317','Корея',7,'Айгерим',24800000,23650000,24800000,0,0,'',1],
+[1034,13,'Kia K8 2023','KNAL…8820','Корея',7,'Айгерим',18900000,18050000,18900000,0,0,'',1],
+[1036,14,'Hyundai Tucson 2024','KMHJ…1174','Корея',7,'Данияр',15400000,14560000,15400000,0,0,'',1],
+[1039,15,'Genesis G80 2022','KMTG…5521','Корея',7,'Айгерим',27300000,26480000,27300000,0,0,'',1,'Ошибка в расчёте пошлины съела 420 тыс. ₸'],
+[1041,16,'Kia Sportage 2024','KNAP…2093','Корея',7,'Данияр',14200000,13190000,14200000,0,0,'',1],
+[1044,17,'BYD Han 2025','LGXC…6608','Китай',7,'Айгерим',17600000,16700000,17600000,0,0,'',1]];
+const deals=D.map(([id,cl,car,vin,from,s,m,sale,cost,paid,dd,ud,why,fin,w])=>({id,cl,car,vin,from,s,m,sale,cost,paid,dd,ud,why:why||'',fin:!!fin,w:w||'',
+pays:paid?[{d:'ранее',a:paid,n:fin?'Полная оплата':'Предоплата и платежи'}]:[],
+hist:[{d:'ранее',x:'Сделка создана',by:m},...(fin?[{d:'декабрь',x:'Машина выдана клиенту',by:m}]:s?[{d:'ранее',x:`Этап «${ST[s]}»`,by:m}]:[]),...(why?[{d:'ранее',x:why,by:m}]:[])]}));
+const leads=[
+{id:1,n:'Дамир С.',ph:'+7 707 555 12 01',src:'Instagram',ago:'12 мин назад',q:'Sorento или Santa Fe до 20 млн, 2023–2024 год',st:'new',m:''},
+{id:2,n:'Айгуль М.',ph:'+7 705 555 31 22',src:'WhatsApp',ago:'2 ч назад',q:'Минивэн на 8 мест, бюджет 22 млн',st:'new',m:'',late:1},
+{id:3,n:'Бекзат Р.',ph:'+7 778 555 40 18',src:'Калькулятор',ago:'сегодня, 09:40',q:'Посчитал BYD Song Plus — хочет такой же',st:'work',m:'Данияр'},
+{id:4,n:'Ольга В.',ph:'+7 701 555 77 03',src:'2ГИС',ago:'вчера',q:'Camry 2024 из ОАЭ',st:'work',m:'Айгерим',warn:'Маршрут из ОАЭ через Иран остановлен в марте 2026 — сроки уточнить до договора'},
+{id:5,n:'Канат Ж.',ph:'+7 702 555 64 90',src:'Kolesa',ago:'вчера',q:'Palisade 2023, сколько выйдет под ключ?',st:'work',m:'Айгерим'},
+{id:6,n:'Светлана П.',ph:'+7 747 555 08 15',src:'Instagram',ago:'3 дня назад',q:'Хотела Mercedes из Германии',st:'lost',m:'Данияр'}];
+return{v:2,clients,deals,leads,
+svh:[{id:1063,arr:-2,st:1,slot:''},{id:1047,arr:-5,st:2,slot:''},{id:1066,arr:-14,st:1,slot:'',fail:'Не прошла СБКТС: не работает кнопка SOS'}],
+partners:[{n:'Агент в Корее (Сеул)',f:'за 3 машины контейнера K-2',a:8600000,due:5},{n:'Ж/д перевозчик',f:'контейнеры K-2 и C-1',a:2350000,due:8},{n:'Таможенный брокер',f:'5 деклараций',a:380000,due:10},{n:'Лаборатория СБКТС',f:'3 машины',a:160000,due:2}],
+tasks:[{id:1,t:'Созвониться с агентом в Корее по контейнеру K-3',who:'owner',due:0},{id:2,t:'Отправить Ержану фото GV70 с осмотра',who:'Данияр',due:0,deal:1055},{id:3,t:'Позвонить брокеру по декларации Santa Fe',who:'Айгерим',due:1,deal:1047}],
+tdone:{},rdone:{}}}
 
+const KEY='mostavto-demo-v2';
+let DB=seed();
+try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.v===2)DB=x}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+let role='owner';try{role=localStorage.getItem(KEY+'-role')||'owner'}catch(e){}
+const AS=new URLSearchParams(location.search).get('as');
+if(AS&&['owner',...MGRS].includes(AS)){role=AS;try{localStorage.setItem(KEY+'-role',AS)}catch(e){}}
+if(!['owner',...MGRS].includes(role))role='owner';
+let view=location.hash.slice(1)||'today',DM='kan',DR=null,CQ='';
+const F={q:'',g:'all',from:'all',flag:'all',m:'all'},LF={q:'',st:'all'};
+
+const cn=id=>(DB.clients.find(c=>c.id===id)||{}).n||'—';
+const dl=id=>DB.deals.find(d=>d.id===id);
+const active=()=>DB.deals.filter(d=>!d.fin);
+const mine=L=>role==='owner'?L:L.filter(d=>d.m===role);
+const late=d=>!d.fin&&d.s<7&&d.dd>NORM[d.s];
+const fee=s=>Math.max(0,-s.arr-FREE)*RATE;
+const who=()=>role==='owner'?'Владелец':role;
+const H=x=>({d:dsh(new Date())+', '+now(),x,by:who()});
+const openR=()=>RISKS.filter(r=>!DB.rdone[r.id]);
+const slotTxt=v=>{const[o,t]=v.split('|');return dsh(dA(+o))+', '+t};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),3200)}
+const top=(h,p,r='')=>`<div class="top"><div><h1>${h}</h1><p>${p}</p></div>${r}</div>`;
+const sel=(id,opts,cur,label)=>`<select id="${id}" aria-label="${label}">${opts.map(([v,t])=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
+
+/* ---------- Задачи ---------- */
+function tasks(all){
+const out=[];
+for(const d of active()){const c=cn(d.cl);
+if(late(d))out.push({k:'late'+d.id,t:`Задержка: ${d.car}`,sub:d.why||`«${ST[d.s]}» уже ${days(d.dd)}, обычно до ${NORM[d.s]} дней`,who:d.m,due:0,lv:'x',deal:d.id});
+if(d.ud>=3)out.push({k:'quiet'+d.id,t:`Написать клиенту: ${c}`,sub:`нет новостей ${days(d.ud)} · ${d.car}`,who:d.m,due:3-d.ud,lv:'w',deal:d.id});
+if(d.s===5&&d.sale>d.paid)out.push({k:'pay'+d.id,t:`Выставить счёт: ${c}, ${mln(d.sale-d.paid)}`,sub:'таможенные платежи и утильсбор · '+d.car,who:d.m,due:0,deal:d.id})}
+for(const s of DB.svh){const d=dl(s.id);if(!d)continue;const on=-s.arr;
+if(s.st<4&&on>=FREE-1)out.push({k:'svh'+s.id+'-'+on,t:on>=FREE?`Платное хранение на СВХ: ${d.car}`:`Завтра платное хранение: ${d.car}`,sub:on>=FREE?`уже ${fmt(fee(s))}, плюс ${fmt(RATE)} в сутки${s.fail?' · '+s.fail:''}`:`бесплатно ${FREE} дня, дальше ${fmt(RATE)} в сутки`,who:d.m,due:0,lv:on>=FREE?'w':'',deal:d.id,go:'svh'});
+if(s.st===4&&!s.slot)out.push({k:'slot'+s.id,t:`Записать на выдачу: ${cn(d.cl)}`,sub:d.car+' · выпуск разрешён',who:d.m,due:0,deal:d.id,go:'svh'})}
+for(const l of DB.leads)if(l.st==='new')out.push({k:'lead'+l.id,t:`Ответить на заявку: ${l.n}`,sub:`${l.src} · ${l.q}`,who:l.m||'any',due:l.late?-1:0,lv:l.late?'x':'',lead:l.id});
+DB.partners.forEach((p,i)=>{if(!p.paid&&p.due<=7)out.push({k:'partner'+i,t:`Оплатить: ${p.n} — ${mln(p.a)}`,sub:`до ${dsh(dA(p.due))} · ${p.f}`,who:'owner',due:p.due,lv:p.due<=2?'w':'',go:'money'})});
+for(const r of openR()){const d=dl(r.o);out.push({k:'risk'+r.id,t:r.t,sub:r.a,who:d?d.m:'owner',due:0,lv:r.lv,deal:r.o})}
+for(const t of DB.tasks)out.push({k:'m'+t.id,t:t.t,sub:t.deal&&dl(t.deal)?dl(t.deal).car:'своя задача',who:t.who,due:t.due,deal:t.deal});
+const L=out.map(t=>({...t,done:!!DB.tdone[t.k]}));
+if(all)return L;
+return L.filter(t=>role==='owner'?(t.who==='owner'||t.lv==='x'||/^(risk|lead)/.test(t.k)):(t.who===role||t.who==='any'))}
+function trow(t){
+const link=t.deal?`<button class="lnk" data-deal="${t.deal}">Сделка</button>`:t.lead?`<button class="lnk" data-go="leads">Заявки</button>`:t.go?`<button class="lnk" data-go="${t.go}">Открыть</button>`:'';
+return `<li class="${t.done?'done':t.lv||''}"><button class="tick" data-act="tick" data-v="${t.k}" aria-pressed="${t.done}" aria-label="${t.done?'Вернуть задачу':'Отметить выполненной'}"></button><div><b>${esc(t.t)}</b><small>${esc(t.sub||'')}${role==='owner'&&t.who!=='owner'?' · '+(t.who==='any'?'любой менеджер':esc(t.who)):''}${t.due<0&&!t.done?' · просрочено':t.due>0?' · до '+dsh(dA(t.due)):''}</small></div>${link}</li>`}
+function vToday(){
+const L=tasks(),open=L.filter(t=>!t.done),urg=open.filter(t=>t.due<0||t.lv==='x'),tod=open.filter(t=>!urg.includes(t)&&t.due<=0),wk=open.filter(t=>!urg.includes(t)&&t.due>0),dn=L.filter(t=>t.done);
+const hr=new Date().getHours(),g=hr<5?'Доброй ночи':hr<12?'Доброе утро':hr<18?'Добрый день':'Добрый вечер';
+const sec=(t,a)=>a.length?`<div class="t w4"><h3>${t} <small>${a.length}</small></h3><ul class="tasks">${a.map(trow).join('')}</ul></div>`:'';
+const team=role==='owner'?tasks(true).filter(t=>MGRS.includes(t.who)):[];
+const tiles=role==='owner'?`<div class="t"><span class="l">Срочно</span><span class="n ${urg.length?'warn':''}">${urg.length}</span><span class="d">задержки, риски, заявки без ответа</span></div>
+<div class="t"><span class="l">Мои задачи</span><span class="n">${open.filter(t=>t.who==='owner').length}</span><span class="d">платежи партнёрам и договорённости</span></div>
+<div class="t w2"><span class="l">У команды сегодня</span><div class="fun" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px">${MGRS.map(m=>{const a=team.filter(t=>t.who===m);return `<div><b>${a.filter(t=>t.done).length} из ${a.length}</b><small>${m}: сделано задач</small></div>`}).join('')}</div></div>`
+:`<div class="t"><span class="l">Срочно</span><span class="n ${urg.length?'warn':''}">${urg.length}</span><span class="d">задержки и просрочки</span></div>
+<div class="t"><span class="l">Написать клиентам</span><span class="n">${open.filter(t=>t.k.startsWith('quiet')).length}</span><span class="d">нет новостей 3+ дня</span></div>
+<div class="t"><span class="l">Новые заявки</span><span class="n">${open.filter(t=>t.k.startsWith('lead')).length}</span><span class="d">ответить за 15 минут</span></div>
+<div class="t"><span class="l">Выставить счета</span><span class="n">${mln(mine(active()).filter(d=>d.s===5).reduce((a,d)=>a+d.sale-d.paid,0))}</span><span class="d">клиентам на оформлении</span></div>`;
+return top(`${g}${role==='owner'?'':', '+role}`,`${dsh(T0)}, ${wd(T0)} · ${pl(open.length,'задача','задачи','задач')} — система собрала их сама из сделок, заявок и склада`)+`<div class="bento">
+${tiles}
+${sec('Срочно',urg)}${sec('Сегодня',tod)}${sec('На неделе',wk)}
+<div class="t w4"><h3>Добавить задачу</h3><div class="addt"><input class="in" id="nt-t" placeholder="Например: позвонить брокеру по декларации Santa Fe">${sel('nt-w',role==='owner'?[['owner','Мне'],...MGRS.map(m=>[m,m])]:[[role,'Мне']],'','Кому')}${sel('nt-d',[[0,'Сегодня'],[1,'Завтра'],[5,'На неделе']],0,'Когда')}<button class="pb" data-act="addtask">Добавить</button></div></div>
+${dn.length?`<div class="t w4"><h3>Сделано <small>${dn.length}</small></h3><ul class="tasks">${dn.map(trow).join('')}</ul></div>`:''}
+</div>`}
+
+/* ---------- Сводка ---------- */
 function chart(){
-const W=680,H=230,P=28,mx=35,bw=(W-P)/WEEKS.length;
-const y=v=>H-24-(v/mx)*(H-44);
-let g='';for(const v of [0,10,20,30])g+=`<line x1="${P}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e5e5ea"/><text x="0" y="${y(v)+4}" font-size="11" fill="#6e6e73">${v}</text>`;
+const W=680,H=230,P=28,mx=35,bw=(W-P)/WEEKS.length,y=v=>H-24-(v/mx)*(H-44);
+let g='';for(const v of[0,10,20,30])g+=`<line x1="${P}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e5e5ea"/><text x="0" y="${y(v)+4}" font-size="11" fill="#6e6e73">${v}</text>`;
 WEEKS.forEach((w,i)=>{const x=P+i*bw+bw*.18,b=bw*.3;
-g+=`<rect x="${x}" y="${y(CIN[i])}" width="${b}" height="${H-24-y(CIN[i])}" rx="5" fill="#0071e3"><title>Неделя ${w}: пришло ${CIN[i]} млн ₸</title></rect>`;
-g+=`<rect x="${x+b+4}" y="${y(COUT[i])}" width="${b}" height="${H-24-y(COUT[i])}" rx="5" fill="#a1c9f7"><title>Неделя ${w}: ушло ${COUT[i]} млн ₸</title></rect>`;
-g+=`<text x="${x+b}" y="${H-6}" font-size="11" fill="#6e6e73" text-anchor="middle">${w}</text>`});
-return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Деньги по неделям: пришло и ушло, млн ₸">${g}</svg></div><div class="legend"><span><i style="background:#0071e3"></i>Пришло от клиентов</span><span><i style="background:#a1c9f7"></i>Ушло партнёрам и в бюджет</span><span>млн ₸ по неделям</span></div>`}
-
+g+=`<rect x="${x}" y="${y(CIN[i])}" width="${b}" height="${H-24-y(CIN[i])}" rx="5" fill="#0071e3"><title>Неделя ${w}: пришло ${CIN[i]} млн ₸</title></rect><rect x="${x+b+4}" y="${y(COUT[i])}" width="${b}" height="${H-24-y(COUT[i])}" rx="5" fill="#a1c9f7"><title>Неделя ${w}: ушло ${COUT[i]} млн ₸</title></rect><text x="${x+b}" y="${H-6}" font-size="11" fill="#6e6e73" text-anchor="middle">${w}</text>`});
+return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Деньги по неделям, млн ₸">${g}</svg></div><div class="legend"><span><i style="background:#0071e3"></i>Пришло от клиентов</span><span><i style="background:#a1c9f7"></i>Ушло партнёрам и в бюджет</span><span>млн ₸ по неделям</span></div>`}
 function vSum(){
-const act=O.length,lt=O.filter(late),quiet=O.filter(o=>o.ud>=3),rk=openR(),mx=Math.max(...SRC.map(s=>s[1]));
-return `<div class="top"><div><h1>Сводка</h1><p>Декабрь 2026 · обновлено сегодня в 08:30</p></div><a class="pb" href="#deals">Все сделки</a></div>
-<div class="bento">
-<div class="t"><span class="l">В работе</span><span class="n">${pl(act,'машина','машины','машин')}</span><span class="d">на ${mln(O.reduce((a,o)=>a+o.sale,0))}</span></div>
-<div class="t"><span class="l">Маржа за декабрь</span><span class="n">${mln(mgSum)}</span><span class="d"><span class="up">+12%</span> к ноябрю · ${DONE.length} выдано</span></div>
-<div class="t"><span class="l">Ещё получим от клиентов</span><span class="n">${mln(toGet)}</span><span class="d">по ${O.filter(o=>o.sale>o.paid).length} сделкам</span></div>
-<div class="t"><span class="l">Должны партнёрам</span><span class="n warn">${mln(debt)}</span><span class="d">ближайший платёж 25 декабря</span></div>
+const A=active(),fin=DB.deals.filter(d=>d.fin),mg=fin.reduce((a,d)=>a+d.sale-d.cost,0),lt=A.filter(late),mx=Math.max(...SRC.map(s=>s[1]));
+const debt=DB.partners.filter(p=>!p.paid).reduce((a,p)=>a+p.a,0),get=A.reduce((a,d)=>a+Math.max(0,d.sale-d.paid),0),svhFee=DB.svh.reduce((a,s)=>a+fee(s),0);
+return top('Сводка',`${dsh(T0)} · обновляется сама из сделок, оплат и склада`,`<a class="pb" href="#deals">Все сделки</a>`)+`<div class="bento">
+<div class="t"><span class="l">В работе</span><span class="n">${pl(A.length,'машина','машины','машин')}</span><span class="d">на ${mln(A.reduce((a,d)=>a+d.sale,0))}</span></div>
+<div class="t"><span class="l">Маржа за месяц</span><span class="n">${mln(mg)}</span><span class="d"><span class="up">+12%</span> к прошлому · ${fin.length} выдано</span></div>
+<div class="t"><span class="l">Ещё получим от клиентов</span><span class="n">${mln(get)}</span><span class="d">по ${A.filter(d=>d.sale>d.paid).length} сделкам</span></div>
+<div class="t"><span class="l">Должны партнёрам</span><span class="n warn">${mln(debt)}</span><span class="d">ближайший платёж ${dsh(dA(Math.min(...DB.partners.filter(p=>!p.paid).map(p=>p.due),99)))}</span></div>
 <div class="t w3"><h3>Деньги по неделям <small>пришло и ушло</small></h3>${chart()}</div>
 <div class="t"><h3>Внимание</h3><ul class="list">
 <li class="${lt.length?'x':''}"><b>${pl(lt.length,'задержка','задержки','задержек')}</b><small>дольше обычного срока</small></li>
-<li class="${quiet.length?'w':''}"><b>${pl(quiet.length,'клиент','клиента','клиентов')} без новостей</b><small>не писали 3+ дня</small></li>
-<li class="${rk.length?'w':''}"><b>${pl(rk.length,'риск','риска','рисков')} по правилам</b><small>машины подорожают или не пройдут</small></li></ul>
-<button class="lnk" data-go="rules">Разобрать</button></div>
-<div class="t w2"><h3>Застряли <small>${lt.length?'нужно ваше внимание':'всё в срок'}</small></h3><ul class="list">${lt.map(o=>`<li class="x"><b>${esc(o.car)} · ${esc(o.c)}</b><small>№ ${o.id} · менеджер ${esc(o.m)} · «${ST[o.s]}» уже ${days(o.dd)}, обычно до ${days(NORM[o.s])}</small>${o.why?`<p class="why">${esc(o.why)}</p>`:''}<button class="lnk" data-deal="${o.id}">Открыть сделку</button></li>`).join('')}</ul></div>
-<div class="t w2"><h3>Воронка заявок <small>декабрь</small></h3><div class="fun">
-<div><b>64</b><small>заявки</small></div><div><b>41</b><small>получили расчёт · 64%</small></div><div><b>18</b><small>подписали договор · 28%</small></div><div><b>6</b><small>получили машину</small></div></div>
+<li class="${svhFee?'w':''}"><b>Склад: ${fmt(svhFee)}</b><small>платное хранение на СВХ</small></li>
+<li class="${openR().length?'w':''}"><b>${pl(openR().length,'риск','риска','рисков')} по правилам</b><small>машины подорожают или не пройдут</small></li></ul>
+<button class="lnk" data-go="today">Задачи на сегодня</button></div>
+<div class="t w2"><h3>Застряли <small>${lt.length?'нужно ваше внимание':'всё в срок'}</small></h3><ul class="list">${lt.map(d=>`<li class="x"><b>${esc(d.car)} · ${esc(cn(d.cl))}</b><small>№ ${d.id} · менеджер ${esc(d.m)} · «${ST[d.s]}» уже ${days(d.dd)}, обычно до ${NORM[d.s]} дней</small>${d.why?`<p class="why">${esc(d.why)}</p>`:''}<button class="lnk" data-deal="${d.id}">Открыть сделку</button></li>`).join('')}</ul></div>
+<div class="t w2"><h3>Воронка заявок <small>за месяц</small></h3><div class="fun"><div><b>64</b><small>заявки</small></div><div><b>41</b><small>получили расчёт · 64%</small></div><div><b>18</b><small>подписали договор · 28%</small></div><div><b>6</b><small>получили машину</small></div></div>
 <h3 style="margin:18px 0 12px">Откуда заявки</h3><div class="hb">${SRC.map(([n,v])=>`<div><span>${n}</span><span class="b"><i style="width:${Math.round(v/mx*100)}%"></i></span><em>${v}</em></div>`).join('')}</div></div>
-<div class="t w2"><h3>Где сейчас машины</h3><div class="hb">${ST.map((s,i)=>{const n=O.filter(o=>o.s===i).length;return `<div><span>${s}</span><span class="b"><i style="width:${Math.round(n/5*100)}%"></i></span><em>${n}</em></div>`}).join('')}</div></div>
+<div class="t w2"><h3>Где сейчас машины</h3><div class="hb">${ST.map((s,i)=>{const n=A.filter(d=>d.s===i).length;return `<div><span>${s}</span><span class="b"><i style="width:${Math.min(100,n*20)}%"></i></span><em>${n}</em></div>`}).join('')}</div></div>
 </div>`}
 
-function card(o){const due=o.sale-o.paid;return `<button class="card" data-deal="${o.id}"><b>${esc(o.car)}</b><small>№ ${o.id} · ${esc(o.c)} · ${esc(o.m)}</small><div class="row"><span>${mln(o.sale)}</span><span class="chip ${late(o)?'x':o.ud>=3?'':'ok'}">${late(o)?'задержка '+o.dd+' дн':o.ud>=3?'без новостей '+o.ud+' дн':ST[o.s]}</span></div>${due>0?`<small style="margin-top:6px">ждём оплату ${mln(due)}</small>`:''}</button>`}
+/* ---------- Сделки ---------- */
+function chipOf(d){return d.fin?'<span class="chip ok">выдана</span>':late(d)?`<span class="chip x">задержка ${d.dd} дн</span>`:d.ud>=3?`<span class="chip">без новостей ${d.ud} дн</span>`:'<span class="chip ok">в срок</span>'}
+function card(d){return `<button class="card" data-deal="${d.id}"><b>${esc(d.car)}</b><small>№ ${d.id} · ${esc(cn(d.cl))} · ${esc(d.m)}</small><div class="row"><span>${mln(d.sale)}</span>${chipOf(d)}</div>${!d.fin&&d.sale>d.paid?`<small style="margin-top:6px">ждём оплату ${mln(d.sale-d.paid)}</small>`:''}</button>`}
+function dealsF(){const q=F.q.trim().toLowerCase();
+return mine(DB.deals).filter(d=>(F.g==='all'||(F.g==='fin'?d.fin:!d.fin&&GROUPS[+F.g][1].includes(d.s)))&&(F.from==='all'||d.from===F.from)&&(role!=='owner'||F.m==='all'||d.m===F.m)&&(F.flag==='all'||(F.flag==='late'&&late(d))||(F.flag==='quiet'&&!d.fin&&d.ud>=3)||(F.flag==='due'&&!d.fin&&d.sale>d.paid))&&(!q||[d.car,cn(d.cl),d.id,d.vin,d.m].join(' ').toLowerCase().includes(q)))}
+function dealsBody(){const L=dealsF();if(!L.length)return'<p class="d">Ничего не найдено. Измените поиск или фильтры.</p>';
+if(DM==='kan')return `<div class="kan">${GROUPS.map(([t,ss])=>{const c=L.filter(d=>!d.fin&&ss.includes(d.s));return `<div class="col"><h4>${t}<span>${c.length}</span></h4>${c.map(card).join('')}</div>`}).join('')}<div class="col"><h4>Выдано<span>${L.filter(d=>d.fin).length}</span></h4>${L.filter(d=>d.fin).map(card).join('')}</div></div>`;
+return `<div class="t"><div class="tw"><table><thead><tr><th>№</th><th>Машина</th><th>Клиент</th><th>Менеджер</th><th>Этап</th><th class="r">Цена</th><th class="r">Ждём оплату</th><th>Статус</th></tr></thead><tbody>${L.map(d=>`<tr class="c" data-deal="${d.id}"><td>${d.id}</td><td>${esc(d.car)}<small>${esc(d.from)} · VIN ${esc(d.vin)}</small></td><td>${esc(cn(d.cl))}</td><td>${esc(d.m)}</td><td>${d.fin?'Выдана':ST[d.s]}<small>${d.fin?'':days(d.dd)}</small></td><td class="r">${fmt(d.sale)}</td><td class="r">${!d.fin&&d.sale>d.paid?fmt(d.sale-d.paid):'—'}</td><td>${chipOf(d)}</td></tr>`).join('')}</tbody></table></div></div>`}
 function vDeals(){
-const L=O.filter(o=>mf==='all'||o.m===mf);
-return `<div class="top"><div><h1>Сделки</h1><p>${pl(L.length,'машина','машины','машин')} в работе · нажмите на карточку, чтобы открыть сделку</p></div>
-<div class="seg" role="group" aria-label="Менеджер">${[['all','Все'],['Айгерим','Айгерим'],['Данияр','Данияр']].map(([k,t])=>`<button data-mf="${k}" aria-pressed="${mf===k}">${t}</button>`).join('')}</div></div>
-<div class="kan">${COLS.map(([t,ss])=>{const c=L.filter(o=>ss.includes(o.s));return `<div class="col"><h4>${t}<span>${c.length}</span></h4>${c.map(card).join('')}</div>`}).join('')}
-<div class="col"><h4>Выдано в декабре<span>${DONE.filter(d=>mf==='all'||d.m===mf).length}</span></h4>${DONE.filter(d=>mf==='all'||d.m===mf).map(d=>`<div class="card" style="cursor:default"><b>${esc(d.car)}</b><small>${esc(d.c)} · ${esc(d.m)}</small><div class="row"><span>маржа ${mln(d.mg)}</span><span class="chip ok">выдано</span></div></div>`).join('')}</div></div>`}
+return top('Сделки',`${pl(mine(active()).length,'машина','машины','машин')} в работе · нажмите на сделку, чтобы изменить этап, цену или отметить оплату`,`<button class="pb" data-act="newdeal">+ Новая сделка</button>`)+`<div class="bar"><input class="in" id="f-q" placeholder="Поиск: клиент, машина, № сделки, VIN" value="${esc(F.q)}">
+${sel('f-g',[['all','Все этапы'],...GROUPS.map((g,i)=>[i,g[0]]),['fin','Выданные']],F.g,'Этап')}
+${sel('f-from',[['all','Все страны'],['Корея','Корея'],['Китай','Китай'],['США','США']],F.from,'Страна')}
+${sel('f-flag',[['all','Любой статус'],['late','Задержка'],['quiet','Без новостей'],['due','Ждём оплату']],F.flag,'Статус')}
+${role==='owner'?sel('f-m',[['all','Все менеджеры'],...MGRS.map(m=>[m,m])],F.m,'Менеджер'):''}
+<div class="seg" role="group" aria-label="Вид">${[['kan','Канбан'],['tab','Таблица']].map(([k,t])=>`<button data-act="dmode" data-v="${k}" aria-pressed="${DM===k}">${t}</button>`).join('')}</div></div><div id="res">${dealsBody()}</div>`}
+function dealDr(id){
+const d=dl(id);if(!d)return'';const c=DB.clients.find(x=>x.id===d.cl)||{},mg=d.sale-d.cost,sv=DB.svh.find(s=>s.id===id),r=RISKS.find(x=>x.o===id&&!DB.rdone[x.id]);
+return `<button class="xb" data-act="close" aria-label="Закрыть">×</button>
+<p class="d">№ ${d.id} · из ${d.from==='Китай'?'Китая':d.from==='США'?'США':'Кореи'} · VIN ${esc(d.vin)}</p><h2>${esc(d.car)}</h2>
+<p style="margin-top:6px"><button class="lnk0" data-client="${d.cl}">${esc(c.n)}</button> · ${esc(c.ph)} · менеджер ${esc(d.m)}</p>
+<div class="steps">${ST.map((s,i)=>`<i class="${d.fin||i<d.s?'f':i===d.s?'c':''}" title="${s}"></i>`).join('')}</div>
+<div class="stg"><b>${d.fin?'Машина выдана клиенту':`Этап ${d.s+1} из 8: ${ST[d.s]}`}</b><span class="d">${d.fin?'':days(d.dd)+' на этапе, обычно до '+NORM[d.s]+' дней'}${late(d)?' · <b style="color:var(--bad)">задержка</b>':''}</span></div>
+${d.fin?'':`<div class="acts"><button class="pb" data-act="next" data-id="${id}">${d.s<7?'Следующий этап: '+ST[d.s+1]:'Машина выдана — закрыть сделку'}</button>${d.s>0?`<button class="pb s" data-act="prev" data-id="${id}">Назад</button>`:''}</div>`}
+${d.why?`<p class="why">${esc(d.why)}</p>`:''}${d.w?`<p class="why" style="color:var(--bad)">${esc(d.w)}</p>`:''}
+${r?`<div class="t note-${r.lv}"><h3>${esc(r.t)}</h3><p>${esc(r.x)}</p></div>`:''}
+${sv?`<div class="t"><h3>Терминал СВХ <small>${days(-sv.arr)} на складе</small></h3><p>${SVH_ST[sv.st]}${sv.fail?' · <b style="color:var(--bad)">'+esc(sv.fail)+'</b>':''} · хранение ${fmt(fee(sv))}${sv.slot?' · выдача '+slotTxt(sv.slot):''}</p><button class="lnk" data-go="svh">Открыть терминал</button></div>`:''}
+<div class="t"><h3>Деньги</h3><div class="kv"><span>Цена для клиента</span><span>${fmt(d.sale)}</span><span>Оплачено</span><span>${fmt(d.paid)}</span><span>Ещё получим</span><span>${fmt(Math.max(0,d.sale-d.paid))}</span>${role==='owner'?`<span>Себестоимость</span><span>${fmt(d.cost)}</span><span class="tot">Маржа</span><span class="tot">${fmt(mg)} · ${pct(mg/d.sale)}</span>`:''}</div>
+${d.sale>d.paid&&!d.fin?`<div class="pay"><input class="in" id="pay-a" type="number" min="0" aria-label="Сумма оплаты" value="${Math.round(d.sale-d.paid)}">${sel('pay-m',[['Kaspi','Kaspi'],['Счёт ТОО','Счёт ТОО']],'Kaspi','Способ')}<button class="pb" data-act="pay" data-id="${id}">Отметить оплату</button></div>`:''}
+${d.pays.length?`<ul class="mini">${d.pays.map(p=>`<li><span>${esc(p.d)} · ${esc(p.n)}</span><b>${fmt(p.a)}</b></li>`).join('')}</ul>`:''}
+${role!=='owner'?'<p class="d" style="margin-top:10px">Себестоимость и маржу видит только владелец.</p>':''}</div>
+${role==='owner'&&!d.fin?`<div class="t"><h3>Условия сделки <small>меняет только владелец</small></h3><div class="fg" style="margin:0 0 12px"><label>Менеджер${sel('e-m',MGRS.map(m=>[m,m]),d.m,'Менеджер')}</label><label>Цена для клиента, ₸<input id="e-sale" type="number" value="${d.sale}"></label></div><button class="pb s" data-act="edit" data-id="${id}">Сохранить</button></div>`:''}
+<div class="t"><h3>История</h3><ul class="hist">${d.hist.slice().reverse().map(h=>`<li><small>${esc(h.d)} · ${esc(h.by)}</small>${esc(h.x)}</li>`).join('')}</ul></div>
+<div class="acts"><button class="pb s" data-act="msg" data-id="${id}">Написать клиенту</button>${role==='owner'?`<button class="pb s" data-act="ping" data-id="${id}">Напомнить менеджеру</button>`:''}</div>`}
+function newDr(p){
+return `<button class="xb" data-act="close" aria-label="Закрыть">×</button><h2>Новая сделка</h2>${p.q?`<p class="d" style="margin-top:6px">Запрос клиента: ${esc(p.q)}</p>`:''}
+<div class="fg">
+<label class="w">Клиент${sel('nd-cl',[['new','+ Новый клиент'],...DB.clients.map(c=>[c.id,c.n+' · '+c.ph])],p.cl||'new','Клиент')}</label>
+<label>Имя нового клиента<input id="nd-n" value="${esc(p.n||'')}"></label>
+<label>Телефон<input id="nd-ph" value="${esc(p.ph||'')}" placeholder="+7 7__ ___ __ __"></label>
+<label class="w">Машина<input id="nd-car" placeholder="Например: Kia Sorento 2024, 2.5 бензин"></label>
+<label>Откуда${sel('nd-from',[['Корея','Корея'],['Китай','Китай'],['США','США']],'Корея','Откуда')}</label>
+<label>Менеджер${sel('nd-m',(role==='owner'?MGRS:[role]).map(m=>[m,m]),p.m,'Менеджер')}</label>
+<label>Цена для клиента, ₸<input id="nd-sale" type="number" min="0" placeholder="из расчёта под ключ"></label>
+<label>Предоплата, ₸<input id="nd-pre" type="number" min="0" placeholder="можно позже"></label>
+</div>
+<button class="pb wide" data-act="create" data-v="${p.lead||''}">Создать сделку</button>
+<p class="d" style="margin-top:10px">Клиент сразу получит ссылку на мини-приложение со своим заказом.</p>`}
 
+/* ---------- Заявки и клиенты ---------- */
+const LST={new:['Новая',''],work:['В работе','ok'],deal:['Сделка','ok'],lost:['Отказ','g']};
+function leadsBody(){const q=LF.q.trim().toLowerCase();
+const L=DB.leads.filter(l=>(LF.st==='all'||l.st===LF.st)&&(role==='owner'||!l.m||l.m===role)&&(!q||[l.n,l.ph,l.q,l.src].join(' ').toLowerCase().includes(q)));
+return L.length?`<div class="grid">${L.map(l=>`<div class="t lead ${l.late&&l.st==='new'?'x':''}">
+<div class="lh"><b>${esc(l.n)}</b><span class="chip g">${esc(l.src)}</span></div><small class="d">${esc(l.ago)} · ${esc(l.ph)}${l.m?' · '+esc(l.m):''}${l.late&&l.st==='new'?' · <b style="color:var(--bad)">без ответа</b>':''}</small>
+<p>${esc(l.q)}</p>${l.warn?`<p class="why">${esc(l.warn)}</p>`:''}<p><span class="chip ${LST[l.st][1]}">${LST[l.st][0]}</span></p>
+<div class="acts">${l.st==='new'?(role==='owner'?MGRS.map(m=>`<button class="pb s sm" data-act="lassign" data-id="${l.id}" data-v="${m}">Отдать: ${m}</button>`).join(''):`<button class="pb sm" data-act="lassign" data-id="${l.id}" data-v="${role}">Взять в работу</button>`):l.st==='work'?`<button class="pb sm" data-act="ldeal" data-id="${l.id}">Создать сделку</button><button class="pb s sm" data-act="llost" data-id="${l.id}">Отказ</button>`:l.st==='deal'?`<button class="pb s sm" data-deal="${l.deal}">Сделка № ${l.deal}</button>`:`<button class="pb s sm" data-act="lback" data-id="${l.id}">Вернуть в работу</button>`}</div></div>`).join('')}</div>`:'<p class="d">Ничего не найдено</p>'}
+function vLeads(){return top('Заявки','Instagram, WhatsApp, 2ГИС, Kolesa и калькулятор — в одном списке. Ни одна не потеряется в личке')+`<div class="bar"><input class="in" id="l-q" placeholder="Поиск по имени, телефону, запросу" value="${esc(LF.q)}"><div class="seg" role="group" aria-label="Статус">${[['all','Все'],['new','Новые'],['work','В работе'],['deal','Сделки'],['lost','Отказ']].map(([k,t])=>`<button data-act="lst" data-v="${k}" aria-pressed="${LF.st===k}">${t}</button>`).join('')}</div></div><div id="res">${leadsBody()}</div>`}
+function clientsBody(){const q=CQ.trim().toLowerCase();
+const L=DB.clients.filter(c=>!q||[c.n,c.ph,c.src].join(' ').toLowerCase().includes(q)).map(c=>({c,ds:DB.deals.filter(d=>d.cl===c.id)})).filter(x=>role==='owner'||!x.ds.length||x.ds.some(d=>d.m===role));
+return `<div class="t"><div class="tw"><table><thead><tr><th>Клиент</th><th>Телефон</th><th>Источник</th><th class="r">Сделок</th><th class="r">На сумму</th><th>Статус</th></tr></thead><tbody>${L.map(({c,ds})=>`<tr class="c" data-client="${c.id}"><td><b>${esc(c.n)}</b></td><td>${esc(c.ph)}</td><td>${esc(c.src)}</td><td class="r">${ds.length}</td><td class="r">${fmt(ds.reduce((a,d)=>a+d.sale,0))}</td><td>${ds.some(d=>!d.fin)?'<span class="chip">в работе</span>':ds.length?'<span class="chip ok">купил</span>':'<span class="chip g">без сделки</span>'}</td></tr>`).join('')||'<tr><td colspan="6">Ничего не найдено</td></tr>'}</tbody></table></div></div>`}
+function vClients(){return top('Клиенты',`${pl(DB.clients.length,'клиент','клиента','клиентов')} · вся история хранится в компании, даже если менеджер уйдёт`)+`<div class="bar"><input class="in" id="c-q" placeholder="Поиск по имени или телефону" value="${esc(CQ)}"></div><div id="res">${clientsBody()}</div>`}
+function clientDr(id){const c=DB.clients.find(x=>x.id===id);if(!c)return'';const ds=DB.deals.filter(d=>d.cl===id),hs=ds.flatMap(d=>d.hist.map(h=>({...h,car:d.car})));
+const m=n=>(n/1e6).toLocaleString('ru-RU',{maximumFractionDigits:1});
+return `<button class="xb" data-act="close" aria-label="Закрыть">×</button><p class="d">Клиент · ${esc(c.src)}</p><h2>${esc(c.n)}</h2><p style="margin-top:6px">${esc(c.ph)}</p>
+<div class="fun" style="margin-top:16px"><div><b>${ds.length}</b><small>${plw(ds.length,'сделка','сделки','сделок')}</small></div><div><b>${m(ds.reduce((a,d)=>a+d.sale,0))}</b><small>млн ₸ на сумму</small></div><div><b>${m(ds.reduce((a,d)=>a+d.paid,0))}</b><small>млн ₸ оплачено</small></div><div><b>${ds.filter(d=>d.fin).length}</b><small>${plw(ds.filter(d=>d.fin).length,'машина выдана','машины выдано','машин выдано')}</small></div></div>
+<div class="t"><h3>Сделки</h3><ul class="list">${ds.map(d=>`<li><b>${esc(d.car)}</b><small>№ ${d.id} · ${d.fin?'выдана':ST[d.s]} · ${esc(d.m)}</small><button class="lnk" data-deal="${d.id}">Открыть</button></li>`).join('')||'<li>Сделок пока нет</li>'}</ul></div>
+<div class="t"><h3>История</h3><ul class="hist">${hs.slice(-8).reverse().map(h=>`<li><small>${esc(h.d)} · ${esc(h.car)}</small>${esc(h.x)}</li>`).join('')||'<li>Пусто</li>'}</ul></div>
+<div class="acts"><button class="pb" data-act="newfor" data-id="${id}">Новая сделка</button><button class="pb s" data-act="cmsg">Написать в WhatsApp</button></div>`}
+
+/* ---------- Терминал СВХ ---------- */
+function vSvh(){
+const rows=DB.svh.map(s=>({s,d:dl(s.id)})).filter(x=>x.d&&(role==='owner'||x.d.m===role));
+const inc=mine(active()).filter(d=>d.s===3),paidN=rows.filter(x=>-x.s.arr>=FREE&&x.s.st<4).length,feeSum=rows.reduce((a,x)=>a+fee(x.s),0);
+const ds=[];for(let o=1;ds.length<5;o++)if(dA(o).getDay()!==0)ds.push(o);
+const btn=({s})=>s.fail?`<button class="pb s sm" data-act="sv-retry" data-id="${s.id}">Повторная проверка пройдена</button>`:s.st<4?`<button class="pb sm" data-act="sv-next" data-id="${s.id}">${SVH_NEXT[s.st]}</button>`:`<button class="pb sm" data-act="sv-out" data-id="${s.id}">Забрали со склада</button>`;
+return top('Терминал СВХ',`Склад временного хранения, Алматы · бесплатно ${FREE} дня, дальше ${fmt(RATE)} в сутки (пример)`)+`<div class="bento">
+<div class="t"><span class="l">На складе</span><span class="n">${pl(rows.length,'машина','машины','машин')}</span><span class="d">ещё ${inc.length} в пути</span></div>
+<div class="t"><span class="l">Платное хранение</span><span class="n ${paidN?'warn':''}">${paidN}</span><span class="d">бесплатные ${FREE} дня закончились</span></div>
+<div class="t"><span class="l">Начислено за хранение</span><span class="n ${feeSum?'warn':''}">${fmt(feeSum)}</span><span class="d">растёт на ${fmt(paidN*RATE)} в сутки</span></div>
+<div class="t"><span class="l">Записано на выдачу</span><span class="n">${rows.filter(x=>x.s.slot).length}</span><span class="d">клиенты получили приглашение</span></div>
+<div class="t w4"><h3>Машины на складе <small>каждое действие приходит клиенту уведомлением</small></h3><div class="tw"><table><thead><tr><th>Машина</th><th>На складе</th><th class="r">Хранение</th><th>Статус</th><th>Выдача</th><th></th></tr></thead><tbody>
+${rows.map(x=>{const{s,d}=x,on=-s.arr;return `<tr><td><button class="lnk0" data-deal="${d.id}">${esc(d.car)}</button><small>№ ${d.id} · ${esc(cn(d.cl))} · ${esc(d.m)}</small></td><td style="white-space:nowrap">${days(on)}<small>с ${dsh(dA(s.arr))}</small><small>${on<FREE?'бесплатно до '+dsh(dA(s.arr+FREE)):'платно с '+dsh(dA(s.arr+FREE))}</small></td><td class="r">${fee(s)?`<b style="color:var(--warn)">${fmt(fee(s))}</b>`:'0 ₸'}</td><td><div class="pipe" aria-hidden="true">${SVH_ST.map((y,i)=>`<i class="${i<=s.st?'f':''}"></i>`).join('')}</div><small>${s.fail?`<span style="color:var(--bad)">${esc(s.fail)}</span>`:SVH_ST[s.st]}</small></td><td>${s.slot?`${slotTxt(s.slot)} <button class="lnk0" data-act="sv-slot" data-id="${s.id}">изменить</button>`:s.st>=3?`<button class="lnk" data-act="sv-slot" data-id="${s.id}">Записать</button>`:'<small>после декларации</small>'}</td><td class="r">${btn(x)}</td></tr>`}).join('')||'<tr><td colspan="6">На складе нет машин</td></tr>'}
+</tbody></table></div></div>
+<div class="t w2"><h3>Ожидаются <small>машины в пути</small></h3><ul class="list">${inc.map(d=>`<li><b>${esc(d.car)}</b><small>№ ${d.id} · ${esc(cn(d.cl))} · ${days(d.dd)} в пути${d.why?' · '+esc(d.why):''}</small><button class="lnk" data-act="sv-in" data-id="${d.id}">Принять на склад</button></li>`).join('')||'<li>Машин в пути нет</li>'}</ul></div>
+<div class="t w2"><h3>Расписание выдач</h3><ul class="list">${ds.map(o=>{const b=rows.filter(x=>x.s.slot&&x.s.slot.split('|')[0]==String(o));return `<li><b>${dsh(dA(o))}, ${wd(dA(o))}</b><small>${b.length?b.map(x=>x.s.slot.split('|')[1]+' — '+esc(x.d.car)+', '+esc(cn(x.d.cl))).join('; '):'свободно'}</small></li>`}).join('')}</ul></div>
+</div>`}
+function slotDr(id){const s=DB.svh.find(x=>x.id===id),d=dl(id);if(!s||!d)return'';const taken=new Set(DB.svh.filter(x=>x!==s).map(x=>x.slot).filter(Boolean));
+const ds=[];for(let o=1;ds.length<5;o++)if(dA(o).getDay()!==0)ds.push(o);
+return `<button class="xb" data-act="close" aria-label="Закрыть">×</button><h2>Запись на выдачу</h2><p class="d" style="margin-top:6px">${esc(d.car)} · ${esc(cn(d.cl))}. Клиент получит приглашение с адресом склада и списком документов.</p>
+${ds.map(o=>`<div class="t"><h3>${dsh(dA(o))} <small>${wd(dA(o))}</small></h3><div class="slots">${['10:00','12:00','15:00','17:00'].map(t=>{const k=o+'|'+t;return `<button class="slot" data-act="sv-book" data-id="${id}" data-v="${k}" ${taken.has(k)?'disabled':''} aria-pressed="${s.slot===k}">${t}</button>`}).join('')}</div></div>`).join('')}`}
+
+/* ---------- Деньги, команда, правила ---------- */
 function vMoney(){
-const fx=42000*467.5*.05,fc=O.reduce((a,o)=>a+o.sale-o.cost,0);
-return `<div class="top"><div><h1>Деньги</h1><p>Маржа по каждой машине, долги и курсовой риск</p></div></div>
-<div class="bento">
-<div class="t"><span class="l">Маржа за декабрь</span><span class="n">${mln(mgSum)}</span><span class="d">в среднем ${mln(mgSum/DONE.length)} с машины</span></div>
-<div class="t"><span class="l">Маржа в работе</span><span class="n">${mln(fc)}</span><span class="d">если все ${O.length} сделок закроются по плану</span></div>
-<div class="t"><span class="l">Должны партнёрам</span><span class="n warn">${mln(debt)}</span><span class="d">${PARTNERS.length} партнёра</span></div>
-<div class="t"><span class="l">Если доллар +5%</span><span class="n warn">−${mln(fx)}</span><span class="d">инвойсы $42 000 ещё не оплачены, клиентам курс зафиксирован</span></div>
+const fin=DB.deals.filter(d=>d.fin),mg=fin.reduce((a,d)=>a+d.sale-d.cost,0),A=active(),fc=A.reduce((a,d)=>a+d.sale-d.cost,0),fx=42000*467.5*.05,debt=DB.partners.filter(p=>!p.paid).reduce((a,p)=>a+p.a,0);
+return top('Деньги','Маржа по каждой машине, долги партнёрам и курсовой риск')+`<div class="bento">
+<div class="t"><span class="l">Маржа за месяц</span><span class="n">${mln(mg)}</span><span class="d">в среднем ${mln(mg/Math.max(1,fin.length))} с машины</span></div>
+<div class="t"><span class="l">Маржа в работе</span><span class="n">${mln(fc)}</span><span class="d">если ${pl(A.length,'сделка закроется','сделки закроются','сделок закроются')} по плану</span></div>
+<div class="t"><span class="l">Должны партнёрам</span><span class="n warn">${mln(debt)}</span><span class="d">${DB.partners.filter(p=>!p.paid).length} платежа впереди</span></div>
+<div class="t"><span class="l">Если доллар +5%</span><span class="n warn">−${mln(fx)}</span><span class="d">инвойсы $42 000 не оплачены, клиентам курс зафиксирован</span></div>
 <div class="t w4"><h3>Маржа по выданным машинам <small>себестоимость собирается сама: лот, доставка, таможня, утильсбор, лаборатория, бонус менеджера</small></h3><div class="tw"><table>
 <thead><tr><th>Машина</th><th>Менеджер</th><th class="r">Продали</th><th class="r">Себестоимость</th><th class="r">Маржа</th><th class="r">%</th></tr></thead>
-<tbody>${DONE.map(d=>`<tr><td>${esc(d.car)}<small>${esc(d.c)}${d.w?' · <span style="color:var(--bad)">'+esc(d.w)+'</span>':''}</small></td><td>${esc(d.m)}</td><td class="r">${fmt(d.sale)}</td><td class="r">${fmt(d.cost)}</td><td class="r"><b>${fmt(d.mg)}</b></td><td class="r"><span class="chip ${d.w?'x':'ok'}">${pct(d.mg/d.sale)}</span></td></tr>`).join('')}</tbody></table></div></div>
-<div class="t w2"><h3>Кому и сколько должны</h3><div class="tw"><table><tbody>${PARTNERS.map(([n,f,a,d])=>`<tr><td>${esc(n)}<small>${esc(f)}</small></td><td class="r"><b>${fmt(a)}</b></td><td class="r"><span class="chip n">${esc(d)}</span></td></tr>`).join('')}</tbody></table></div></div>
-<div class="t w2"><h3>Деньги по неделям</h3>${chart()}</div>
-</div>`}
-
+<tbody>${fin.map(d=>`<tr class="c" data-deal="${d.id}"><td>${esc(d.car)}<small>${esc(cn(d.cl))}${d.w?' · <span style="color:var(--bad)">'+esc(d.w)+'</span>':''}</small></td><td>${esc(d.m)}</td><td class="r">${fmt(d.sale)}</td><td class="r">${fmt(d.cost)}</td><td class="r"><b>${fmt(d.sale-d.cost)}</b></td><td class="r"><span class="chip ${d.w?'x':'ok'}">${pct((d.sale-d.cost)/d.sale)}</span></td></tr>`).join('')}</tbody></table></div></div>
+<div class="t w2"><h3>Кому и сколько должны</h3><div class="tw"><table><tbody>${DB.partners.map((p,i)=>`<tr><td>${esc(p.n)}<small>${esc(p.f)}</small></td><td class="r"><b>${fmt(p.a)}</b><small>${p.paid?'оплачено':'до '+dsh(dA(p.due))}</small></td><td class="r">${p.paid?'<span class="chip ok">оплачено</span>':`<button class="pb s sm" data-act="ppaid" data-id="${i}">Оплачено</button>`}</td></tr>`).join('')}</tbody></table></div></div>
+<div class="t w2"><h3>Деньги по неделям</h3>${chart()}</div></div>`}
 function vTeam(){
-const ms=Object.keys(TEAM);
-const rows=ms.map(m=>{const a=O.filter(o=>o.m===m),d=DONE.filter(x=>x.m===m);return{m,a:a.length,d:d.length,mg:d.reduce((s,x)=>s+x.mg,0),q:a.filter(o=>o.ud>=3).length,l:a.filter(late).length,...TEAM[m]}});
-return `<div class="top"><div><h1>Команда</h1><p>Кто как ведёт клиентов · данные собираются из сделок и чатов сами</p></div></div>
-<div class="bento">${rows.map(r=>`<div class="t w2"><h3>${r.m} <small>менеджер</small></h3>
-<div class="fun"><div><b>${r.a}</b><small>в работе</small></div><div><b>${r.d}</b><small>выдано в декабре</small></div><div><b>${r.rep} мин</b><small>средний ответ клиенту</small></div><div><b>${pct(r.conv)}</b><small>заявка → договор</small></div></div>
-<ul class="list" style="margin-top:12px"><li><b>Маржа за декабрь: ${mln(r.mg)}</b><small>бонус 60 000 ₸ за машину — ${fmt(r.d*60000)}</small></li>
-<li class="${r.q?'w':''}"><b>${r.q?pl(r.q,'клиент','клиента','клиентов')+' без новостей 3+ дня':'Всем клиентам писали вовремя'}</b><small>${r.l?'задержек: '+r.l:'задержек нет'}</small></li></ul></div>`).join('')}
-<div class="t w4"><h3>Если менеджер уйдёт</h3><p style="max-width:720px">Все клиенты, переписка, расчёты и документы хранятся в системе компании, а не в телефоне менеджера. Сделки передаются другому сотруднику одним нажатием — клиент ничего не теряет.</p></div>
-</div>`}
-
-function vRules(){
-const rk=RISKS,money=openR().reduce((a,r)=>a+r.sum,0);
-return `<div class="top"><div><h1>Правила и риски</h1><p>Система сверяет каждую машину с правилами на дату выпуска, а не на дату покупки${money?` · под риском ${mln(money)}`:''}</p></div></div>
-<div class="bento">
-<div class="t w2"><h3>Что сделать</h3><ul class="list">${rk.map(r=>{const o=O.find(x=>x.id===r.o);return `<li class="${done[r.id]?'done':r.lv}"><b>${esc(r.t)}</b><small>№ ${o.id} · ${esc(o.c)} · менеджер ${esc(o.m)}</small><p>${esc(r.x)}</p>${r.sum?`<p class="why">Под риском ${fmt(r.sum)}</p>`:''}${done[r.id]?'<p class="why" style="color:var(--ok)">Сделано: менеджер получил задачу, клиент предупреждён</p>':`<button class="lnk" data-fix="${r.id}">${esc(r.a)}</button>`}</li>`}).join('')}</ul></div>
+const rows=MGRS.map(m=>{const a=active().filter(d=>d.m===m),f=DB.deals.filter(d=>d.fin&&d.m===m);return{m,a:a.length,f:f.length,mg:f.reduce((s,d)=>s+d.sale-d.cost,0),q:a.filter(d=>d.ud>=3).length,l:a.filter(late).length,...TEAM[m]}});
+return top('Команда','Кто как ведёт клиентов · данные собираются из сделок и чатов сами')+`<div class="bento">${rows.map(r=>`<div class="t w2"><h3>${r.m} <small>менеджер</small></h3>
+<div class="fun"><div><b>${r.a}</b><small>в работе</small></div><div><b>${r.f}</b><small>выдано за месяц</small></div><div><b>${r.rep} мин</b><small>средний ответ клиенту</small></div><div><b>${pct(r.conv)}</b><small>заявка → договор</small></div></div>
+<ul class="list" style="margin-top:12px"><li><b>Маржа за месяц: ${mln(r.mg)}</b><small>бонус 60 000 ₸ за машину — ${fmt(r.f*60000)}</small></li><li class="${r.q||r.l?'w':''}"><b>${r.q?pl(r.q,'клиент','клиента','клиентов')+' без новостей 3+ дня':'Всем клиентам пишет вовремя'}</b><small>${r.l?'задержек: '+r.l:'задержек нет'}</small></li></ul></div>`).join('')}
+<div class="t w4"><h3>Если менеджер уйдёт</h3><p style="max-width:760px">Клиенты, переписка, расчёты и документы хранятся в системе компании, а не в телефоне менеджера. Откройте сделку и смените менеджера — клиент ничего не потеряет.</p></div></div>`}
+function vRules(){const money=openR().reduce((a,r)=>a+r.sum,0);
+return top('Правила и риски',`Система сверяет каждую машину с правилами на дату выпуска, а не на дату покупки${money?' · под риском '+mln(money):''}`)+`<div class="bento">
+<div class="t w2"><h3>Что сделать</h3><ul class="list">${RISKS.map(r=>{const d=dl(r.o);return `<li class="${DB.rdone[r.id]?'done':r.lv}"><b>${esc(r.t)}</b><small>№ ${r.o} · ${esc(cn(d.cl))} · менеджер ${esc(d.m)}</small><p>${esc(r.x)}</p>${r.sum?`<p class="why">Под риском ${fmt(r.sum)}</p>`:''}${DB.rdone[r.id]?'<p class="why" style="color:var(--ok)">Сделано: менеджер получил задачу, клиент предупреждён</p>':`<button class="lnk" data-act="rfix" data-v="${r.id}">${esc(r.a)}</button>`}</li>`}).join('')}</ul></div>
 <div class="t w2"><h3>Изменения правил <small>2024–2026</small></h3><ul class="list">
 <li class="w"><b>30 декабря 2026</b><small>Личный ввоз — только Евро-5 и не старше 5 лет. Касается заказов № 1061 и № 1055</small></li>
 <li><b>12 октября 2026</b><small>Регистрационный сбор — до выпуска с таможни</small></li>
@@ -264,41 +481,101 @@ return `<div class="top"><div><h1>Правила и риски</h1><p>Систе
 <li><b>22 сентября 2026</b><small>Сертификат утильсбора — до выпуска</small></li>
 <li><b>1 января 2026</b><small>НДС 16% вместо 12%</small></li>
 <li><b>1 декабря 2024</b><small>Одна машина в год на человека для личного ввоза</small></li></ul>
-<p class="d" style="margin-top:12px">Ставки по открытым источникам. В рабочей версии их подтверждает таможенный брокер компании.</p></div>
-</div>`}
+<p class="d" style="margin-top:12px">Ставки по открытым источникам. В рабочей версии их подтверждает таможенный брокер компании.</p></div></div>`}
 
-function deal(id){
-const o=O.find(x=>x.id===id);if(!o)return;
-const mg=o.sale-o.cost,ev=o.ev,util=ev?0:1081250,reg=o.car.includes('2023')||o.car.includes('2022')||o.car.includes('2021')?216250:1081;
-const cust=Math.round(o.cost*.21),svc=310000,carLog=o.cost-cust-util-reg-svc;
-const r=RISKS.find(x=>x.o===id&&!done[x.id]);
-$('#dr-in').innerHTML=`<button class="x" data-close aria-label="Закрыть">×</button>
-<p class="d">№ ${o.id} · из ${o.from==='Китай'?'Китая':'Кореи'}</p><h2>${esc(o.car)}</h2><p class="d" style="margin-top:6px">Клиент ${esc(o.c)} · менеджер ${esc(o.m)}</p>
-<div class="steps">${ST.map((s,i)=>`<i class="${i<o.s?'f':i===o.s?'c':''}"></i>`).join('')}</div>
-<p>Этап ${o.s+1} из 8: <b>${ST[o.s]}</b> · ${days(o.dd)} на этапе, обычно до ${days(NORM[o.s])}${late(o)?' — <b style="color:var(--bad)">задержка</b>':''}</p>
-${o.why?`<p class="why">${esc(o.why)}</p>`:''}
-${r?`<div class="t" style="box-shadow:inset 4px 0 0 ${r.lv==='x'?'#ff3b30':'#ff9500'}"><h3>${esc(r.t)}</h3><p>${esc(r.x)}</p></div>`:''}
-<div class="t"><h3>Деньги по сделке</h3><div class="kv"><span>Цена для клиента</span><span>${fmt(o.sale)}</span><span>Оплачено</span><span>${fmt(o.paid)}</span><span>Ещё получим</span><span>${fmt(o.sale-o.paid)}</span><span>Себестоимость</span><span>${fmt(o.cost)}</span><span class="tot">Маржа</span><span class="tot">${fmt(mg)} · ${pct(mg/o.sale)}</span></div></div>
-<div class="t"><h3>Себестоимость</h3><div class="kv"><span>Машина и доставка</span><span>${fmt(carLog)}</span><span>Пошлина и НДС</span><span>${fmt(cust)}</span><span>Утильсбор</span><span>${fmt(util)}</span><span>Регистрация и номера</span><span>${fmt(reg)}</span><span>Лаборатория, брокер, СВХ, бонус менеджера</span><span>${fmt(svc)}</span></div></div>
-<div class="t"><h3>Связь с клиентом</h3><p>${o.ud?'Последнее обновление клиенту — '+days(o.ud)+' назад.':'Клиенту писали сегодня.'} Клиент видит этапы, фото и документы в мини-приложении.</p></div>
-<div class="acts"><button class="pb" data-ping="${o.id}">Напомнить менеджеру</button><a class="pb s" href="index.html#${o.id===1047?'order':'manager'}">Открыть в приложении</a></div>`;
-$('#dr').hidden=false;$('#dr-in .x').focus()}
+/* ---------- Поиск ---------- */
+function gsearch(q){q=q.trim().toLowerCase();if(q.length<2)return'';
+const D=mine(DB.deals).filter(d=>[d.car,cn(d.cl),d.id,d.vin].join(' ').toLowerCase().includes(q)).slice(0,5);
+const C=DB.clients.filter(c=>[c.n,c.ph].join(' ').toLowerCase().includes(q)).slice(0,4);
+const L=DB.leads.filter(l=>[l.n,l.ph,l.q].join(' ').toLowerCase().includes(q)).slice(0,3);
+if(!D.length&&!C.length&&!L.length)return'<h5>Ничего не найдено</h5>';
+return (D.length?'<h5>Сделки</h5>'+D.map(d=>`<button data-deal="${d.id}">${esc(d.car)}<small>№ ${d.id} · ${esc(cn(d.cl))} · ${d.fin?'выдана':ST[d.s]}</small></button>`).join(''):'')+
+(C.length?'<h5>Клиенты</h5>'+C.map(c=>`<button data-client="${c.id}">${esc(c.n)}<small>${esc(c.ph)} · ${esc(c.src)}</small></button>`).join(''):'')+
+(L.length?'<h5>Заявки</h5>'+L.map(l=>`<button data-go="leads">${esc(l.n)}<small>${esc(l.src)} · ${esc(l.q)}</small></button>`).join(''):'')}
 
-const V={sum:vSum,deals:vDeals,money:vMoney,team:vTeam,rules:vRules};
+/* ---------- Каркас ---------- */
+const NAV={today:['Сегодня','<path d="M5 6h10M5 12h7M5 18h5"/><path d="M15 16l2.5 2.5L22 14"/>'],sum:['Сводка','<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>'],deals:['Сделки','<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>'],leads:['Заявки','<path d="M4 13l2.5-7h11L20 13v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>'],clients:['Клиенты','<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.4 0 4 1.6 4.6 4.5"/>'],svh:['Терминал СВХ','<path d="M3 10l9-6 9 6v10H3z"/><path d="M7 20v-6h10v6M7 17h10"/>'],money:['Деньги','<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M15 15h3"/>'],team:['Команда','<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 3.8-6 7-6s6 2 7 6"/>'],rules:['Правила и риски','<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>']};
+const navFor=()=>role==='owner'?['today','sum','deals','leads','clients','svh','money','team','rules']:['today','deals','leads','clients','svh'];
+const V={today:vToday,sum:vSum,deals:vDeals,leads:vLeads,clients:vClients,svh:vSvh,money:vMoney,team:vTeam,rules:vRules};
+let lastV='';
 function render(){
-if(!V[view])view='sum';
-$('#nav').innerHTML=VIEWS.map(([k,t])=>`<button class="nav" data-go="${k}" aria-current="${k===view?'page':'false'}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${t}${k==='rules'&&openR().length?`<em>${openR().length}</em>`:''}${k==='deals'&&O.filter(late).length?`<em>${O.filter(late).length}</em>`:''}</button>`).join('');
-$('#main').innerHTML=V[view]();window.scrollTo(0,0)}
-document.addEventListener('click',e=>{
-const t=e.target;
-if(t.id==='dr'||t.closest('[data-close]')){$('#dr').hidden=true;return}
-const g=t.closest('[data-go]');if(g){e.preventDefault();location.hash=g.dataset.go;return}
-const d=t.closest('[data-deal]');if(d){deal(+d.dataset.deal);return}
-const m=t.closest('[data-mf]');if(m){mf=m.dataset.mf;render();return}
-const f=t.closest('[data-fix]');if(f){done[f.dataset.fix]=1;render();toast('Менеджер получил задачу, клиенту ушло сообщение с пересчётом');return}
-const p=t.closest('[data-ping]');if(p){$('#dr').hidden=true;toast('Менеджер получил напоминание по сделке № '+p.dataset.ping);return}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dr').hidden=true});
-addEventListener('hashchange',()=>{view=location.hash.slice(1)||'sum';render()});
+const nv=navFor();if(!nv.includes(view)){view='today';history.replaceState(null,'','#today')}
+$('#role').innerHTML=['owner',...MGRS].map(r=>`<button data-act="role" data-v="${r}" aria-pressed="${r===role}">${r==='owner'?'Владелец':r}</button>`).join('');
+const T=tasks().filter(t=>!t.done),urg=T.some(t=>t.due<0||t.lv==='x'),svhN=DB.svh.filter(s=>(role==='owner'||dl(s.id)?.m===role)&&-s.arr>=FREE&&s.st<4).length,nl=DB.leads.filter(l=>l.st==='new').length;
+$('#nav').innerHTML=nv.map(k=>`<button class="nav" data-go="${k}" aria-current="${k===view?'page':'false'}"><svg viewBox="0 0 24 24">${NAV[k][1]}</svg>${NAV[k][0]}${k==='today'&&T.length?`<em class="${urg?'':'b'}">${T.length}</em>`:''}${k==='svh'&&svhN?`<em>${svhN}</em>`:''}${k==='leads'&&nl?`<em class="b">${nl}</em>`:''}</button>`).join('');
+$('#dt').textContent=dsh(T0)+', '+wd(T0);
+const v=$('#view');v.innerHTML=V[view]();v.classList.toggle('rise',view!==lastV);if(view!==lastV){window.scrollTo(0,0);lastV=view}
+document.title=NAV[view][0]+' — Мост Авто'}
+function renderDr(){if(!DR)return;$('#dr-in').innerHTML=DR.t==='deal'?dealDr(DR.id):DR.t==='client'?clientDr(DR.id):DR.t==='new'?newDr(DR.p||{}):DR.t==='slot'?slotDr(DR.id):''}
+function openDr(t,id,p){DR={t,id,p};renderDr();$('#dr').hidden=false;$('#gr').hidden=true;setTimeout(()=>$('#dr-in .xb')?.focus(),0)}
+function closeDr(){DR=null;$('#dr').hidden=true}
+const upd=()=>{save();renderDr();render()};
+
+function create(leadId){
+const v=id=>($('#'+id)?.value||'').trim();
+const car=v('nd-car'),sale=+v('nd-sale');if(!car||!(sale>0)){toast('Укажите машину и цену для клиента');return}
+let cl=v('nd-cl');
+if(cl==='new'){const n=v('nd-n');if(!n){toast('Укажите имя клиента');return}
+const l=leadId&&DB.leads.find(x=>x.id===+leadId);cl=Math.max(...DB.clients.map(c=>c.id))+1;DB.clients.push({id:cl,n,ph:v('nd-ph')||'—',src:l?l.src:'Вручную'})}else cl=+cl;
+const id=Math.max(...DB.deals.map(d=>d.id))+1,m=v('nd-m'),pre=+v('nd-pre')||0;
+DB.deals.push({id,cl,car,vin:'—',from:v('nd-from'),s:0,m,sale,cost:Math.round(sale*.955),paid:pre,dd:0,ud:0,why:'',fin:false,w:'',pays:pre?[{d:dsh(new Date()),a:pre,n:'Предоплата'}]:[],hist:[H('Сделка создана'+(pre?', предоплата '+fmt(pre):''))]});
+if(leadId){const l=DB.leads.find(x=>x.id===+leadId);if(l){l.st='deal';l.deal=id}}
+DR={t:'deal',id};upd();toast(`Сделка № ${id} создана. Клиенту ушла ссылка на мини-приложение`)}
+
+function act(a,id,v){
+const D=id!==undefined&&id!==''?dl(+id):null,S=id!==undefined?DB.svh.find(x=>x.id===+id):null,L=id!==undefined?DB.leads.find(x=>x.id===+id):null;
+switch(a){
+case'role':role=v;try{localStorage.setItem(KEY+'-role',v)}catch(e){}F.m='all';closeDr();render();toast(v==='owner'?'Вы вошли как владелец: видно всё, включая маржу':'Вы вошли как менеджер '+v+': видны только ваши сделки');break;
+case'close':closeDr();break;
+case'reset':DB=seed();save();closeDr();render();toast('Демо сброшено к началу');break;
+case'newdeal':openDr('new',0,{m:role==='owner'?MGRS[0]:role});break;
+case'newfor':openDr('new',0,{cl:+id,m:role==='owner'?MGRS[0]:role});break;
+case'create':create(v);break;
+case'next':if(!D)break;if(D.s<7){D.s++;D.dd=0;D.ud=0;D.why='';D.hist.push(H(`Этап «${ST[D.s]}»`));
+if(D.s===4&&!DB.svh.some(s=>s.id===D.id))DB.svh.push({id:D.id,arr:0,st:0,slot:''});
+if(D.s>=6)DB.svh=DB.svh.filter(s=>s.id!==D.id);
+toast(`№ ${D.id}: этап «${ST[D.s]}». Клиенту ушло уведомление`)}else{D.fin=true;D.hist.push(H('Машина выдана клиенту, сделка закрыта'));toast('Сделка закрыта. Маржа попала в отчёт')}upd();break;
+case'prev':if(!D||D.s<1)break;D.s--;D.dd=0;D.hist.push(H(`Возврат на этап «${ST[D.s]}»`));upd();break;
+case'pay':{if(!D)break;const n=+($('#pay-a')?.value||0),m=$('#pay-m')?.value||'Kaspi';if(!(n>0)){toast('Укажите сумму');break}
+D.paid+=n;D.ud=0;D.pays.push({d:dsh(new Date()),a:n,n:m});D.hist.push(H(`Оплата ${fmt(n)}, ${m}`));upd();toast('Оплата отмечена. Клиенту ушёл чек');break}
+case'edit':{if(!D)break;const m=$('#e-m').value,s=+$('#e-sale').value;if(m!==D.m){D.hist.push(H(`Менеджер: ${D.m} → ${m}`));D.m=m}if(s>0&&s!==D.sale){D.hist.push(H(`Цена: ${fmt(D.sale)} → ${fmt(s)}`));D.sale=s}upd();toast('Изменения сохранены');break}
+case'msg':if(!D)break;D.ud=0;D.hist.push(H('Сообщение клиенту в WhatsApp'));upd();toast('Сообщение ушло клиенту '+cn(D.cl));break;
+case'ping':if(!D)break;D.hist.push(H('Владелец напомнил менеджеру'));upd();toast(D.m+' получил напоминание по сделке № '+D.id);break;
+case'cmsg':toast('В рабочей версии откроется WhatsApp с клиентом');break;
+case'tick':DB.tdone[v]=!DB.tdone[v];save();render();if(DB.tdone[v])toast('Задача выполнена');break;
+case'addtask':{const t=($('#nt-t')?.value||'').trim();if(!t){toast('Напишите задачу');$('#nt-t')?.focus();break}DB.tasks.push({id:Date.now(),t,who:$('#nt-w').value,due:+$('#nt-d').value});save();render();toast('Задача добавлена');break}
+case'dmode':DM=v;render();break;
+case'lst':LF.st=v;render();break;
+case'lassign':if(!L)break;L.st='work';L.m=v;L.late=0;save();render();toast(`Заявка у менеджера ${v}. Клиенту ушло приветствие и расчёт`);break;
+case'ldeal':if(!L)break;openDr('new',0,{n:L.n,ph:L.ph,m:L.m||(role==='owner'?MGRS[0]:role),lead:L.id,q:L.q});break;
+case'llost':if(!L)break;L.st='lost';save();render();break;
+case'lback':if(!L)break;L.st='work';save();render();break;
+case'sv-next':if(!S)break;{const d=dl(S.id);S.st++;if(S.st>=2&&d.s<5){d.s=5;d.dd=0;d.hist.push(H('Этап «Оформление»'))}d.ud=0;d.hist.push(H('СВХ: '+SVH_ST[S.st]));upd();toast(`${d.car}: «${SVH_ST[S.st]}». Клиенту ушло уведомление`)}break;
+case'sv-retry':if(!S)break;{const d=dl(S.id);S.fail='';S.st=2;d.why='';d.ud=0;d.hist.push(H('СВХ: повторная проверка СБКТС пройдена'));upd();toast('СБКТС получен. Клиенту ушло уведомление')}break;
+case'sv-slot':openDr('slot',+id);break;
+case'sv-book':if(!S)break;{const d=dl(S.id);S.slot=v;d.ud=0;d.hist.push(H('Записан на выдачу: '+slotTxt(v)));upd();toast(`${cn(d.cl)}: выдача ${slotTxt(v)}. Приглашение ушло в WhatsApp`)}break;
+case'sv-out':if(!S)break;{const d=dl(S.id);DB.svh=DB.svh.filter(x=>x!==S);d.s=6;d.dd=0;d.ud=0;d.hist.push(H('Забрали со склада СВХ, этап «Учёт»'));upd();toast(`${d.car} забрали со склада. Хранение: ${fmt(fee(S))}`)}break;
+case'sv-in':if(!D)break;D.s=4;D.dd=0;D.ud=0;D.why='';D.hist.push(H('Принята на склад СВХ'));DB.svh.push({id:D.id,arr:0,st:0,slot:''});upd();toast(`${D.car} принята на склад. Клиенту ушло уведомление`);break;
+case'rfix':DB.rdone[v]=1;save();render();toast('Менеджер получил задачу, клиенту ушло сообщение с пересчётом');break;
+case'ppaid':DB.partners[+id].paid=1;save();render();toast('Платёж партнёру отмечен');break}}
+
+document.addEventListener('click',e=>{const t=e.target;
+if(!t.closest('.gs'))$('#gr').hidden=true;
+if(t.id==='dr'){closeDr();return}
+const a=t.closest('[data-act]');if(a){e.preventDefault();act(a.dataset.act,a.dataset.id,a.dataset.v);return}
+const g=t.closest('[data-go]');if(g){e.preventDefault();closeDr();$('#gr').hidden=true;if(location.hash.slice(1)===g.dataset.go)render();else location.hash=g.dataset.go;return}
+const d=t.closest('[data-deal]');if(d){openDr('deal',+d.dataset.deal);return}
+const c=t.closest('[data-client]');if(c){openDr('client',+c.dataset.client);return}});
+document.addEventListener('input',e=>{const t=e.target;
+if(t.id==='gq'){const h=gsearch(t.value),r=$('#gr');r.innerHTML=h;r.hidden=!h;return}
+if(t.id==='f-q'){F.q=t.value;$('#res').innerHTML=dealsBody();return}
+if(t.id==='l-q'){LF.q=t.value;$('#res').innerHTML=leadsBody();return}
+if(t.id==='c-q'){CQ=t.value;$('#res').innerHTML=clientsBody()}});
+document.addEventListener('change',e=>{const k={'f-g':'g','f-from':'from','f-flag':'flag','f-m':'m'}[e.target.id];if(k){F[k]=e.target.value;$('#res').innerHTML=dealsBody()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDr();$('#gr').hidden=true}
+if(e.key==='Enter'&&e.target.id==='nt-t')act('addtask');
+if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();$('#gq').focus()}});
+addEventListener('hashchange',()=>{view=location.hash.slice(1)||'today';render()});
 render();
 }
 </script>

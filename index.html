@@ -244,6 +244,13 @@ textarea{margin-top:6px;resize:vertical}
 .cnt .cars{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:15px}
 .cnt .cars li{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .cnt .steps{grid-template-columns:repeat(6,minmax(0,1fr))}
+.cnt .steps.s5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.cnt .why{margin-top:8px;color:var(--bad);font-weight:600;font-size:15px}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 16px}
+.slot{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.slot[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.slot-d{font-size:15px;font-weight:600;margin-top:6px}
+a.btn2{text-decoration:none}
 .src{font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;background:var(--card);color:var(--mute);white-space:nowrap}
 .aibox{display:grid;gap:6px;border-radius:20px;padding:14px;margin-bottom:16px;border:1px solid color-mix(in srgb,var(--acc) 30%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 10%,var(--card)),var(--card2))}
 .aibox>b::before{content:"ИИ";font-size:11px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:8px;background:var(--acc);color:#fff;margin-right:8px;vertical-align:2px}
@@ -300,10 +307,10 @@ button.tile:active{transform:scale(.97)}
 <button id="m-manager" data-a="mode" data-v="manager" aria-pressed="false">Менеджер</button>
 <button id="m-owner" data-a="mode" data-v="owner" aria-pressed="false">Владелец</button>
 </div>
-<a class="olink" href="owner.html">Система владельца на компьютере ›</a>
+<a class="olink" href="owner.html">Рабочая система на компьютере: менеджер и владелец ›</a>
 <ul class="pts">
 <li><b>Клиент</b> подбирает машину с проверкой по правилам 2026 года и точной ценой под ключ, видит каждый этап с фото, платит без сюрпризов и спрашивает помощника в чате.</li>
-<li><b>Менеджер</b> вставляет объявление или скриншот — ИИ сам считает цену под ключ и пишет сообщение клиенту. Контейнер обновляется одним нажатием.</li>
+<li><b>Менеджер</b> вставляет объявление или скриншот — ИИ сам считает цену под ключ и пишет сообщение клиенту. Контейнер и склад СВХ обновляются одним нажатием, а задачи на день система собирает сама.</li>
 <li><b>Владелец</b> видит маржу по каждой машине, долги партнёрам, курсовой риск и машины, которые подорожают из-за новых правил.</li>
 </ul>
 <p class="fine">Компания «Мост Авто», клиенты, лоты и суммы — пример. Ставки по открытым источникам на декабрь 2026. Фото с Wikimedia Commons, номера размыты.</p>
@@ -442,7 +449,10 @@ const PARTNERS=[
 ['Ж/д перевозчик','контейнер K-2 и C-1',2350000,'до 28 декабря'],
 ['Таможенный брокер','5 деклараций',380000,'до 30 декабря'],
 ['Лаборатория СБКТС','3 машины',160000,'оплачено частично']];
-const VIEWS=['order','stages','money','docs','pick','lot','calc','chat','mgr','quote','cont','leads','owner','cash','risk'];
+const VIEWS=['order','stages','money','docs','pick','lot','calc','chat','mgr','quote','cont','svh','leads','owner','cash','risk'];
+const SVH_ST=['Прибыла на СВХ','Осмотр пройден','СБКТС получен','Декларация подана','Выпуск разрешён'],SVH_LO=['прибыла на СВХ','осмотр пройден','СБКТС получен','декларация подана','выпуск разрешён'],SV_FREE=3,SV_RATE=4000;
+const SLOTS=[['23 декабря','ср'],['24 декабря','чт'],['25 декабря','пт']],HRS=['10:00','12:00','15:00','17:00'];
+const svFee=s=>Math.max(0,s.on-SV_FREE)*SV_RATE;
 const PARENT={docs:'order',lot:'pick',calc:'pick'};
 const IC={
 car:'<path d="M3 15l2.2-5.2A2 2 0 0 1 7 8.6h10a2 2 0 0 1 1.8 1.2L21 15v3h-2.2M5.2 18H3v-3M9 18h6"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
@@ -452,16 +462,17 @@ search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
 chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
 box:'<path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/>',
 inbox:'<path d="M4 13l2.5-7h11L20 13v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',
+whs:'<path d="M3 10l9-6 9 6v10H3z"/><path d="M7 20v-6h10v6M7 17h10"/>',
 gauge:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>',
 alert:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>',
 calc:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h1M12 12h1M15.5 12h0M8.5 16h1M12 16h1M15.5 16h0"/>'};
 const TABS={
 client:[['order','Заказ','car'],['stages','Этапы','list'],['money','Оплаты','card'],['pick','Подбор','search'],['chat','Чат','chat']],
-manager:[['mgr','Заказы','list'],['quote','Расчёт','calc'],['cont','Контейнеры','box'],['leads','Заявки','inbox']],
+manager:[['mgr','Заказы','list'],['quote','Расчёт','calc'],['cont','Контейнеры','box'],['svh','Склад','whs'],['leads','Заявки','inbox']],
 owner:[['owner','Сводка','gauge'],['cash','Деньги','card'],['risk','Риски','alert']]};
 const photos={};
 
-let S={v:3,mode:'client',view:'order',cv:'order',sel:1047,lot:'L2',notes:[],seen:0,d:{},upd:2,msg:'',draft:'',approved:{},
+let S={v:4,svh:[{id:1063,on:2,st:1},{id:1047,on:5,st:2},{id:1066,on:14,st:1,fail:'Не прошла СБКТС: не работает кнопка SOS'}],slot:'',mode:'client',view:'order',cv:'order',sel:1047,lot:'L2',notes:[],seen:0,d:{},upd:2,msg:'',draft:'',approved:{},
 chat:[{f:'bot',t:'Здравствуйте, Айдар! Я помощник «Мост Авто». Отвечаю по заказу № 1047 круглосуточно: где машина, сколько платить, когда выдача, какие документы готовы.'}],
 orders:[
 {id:1047,c:'Айдар К.',car:'Hyundai Santa Fe 2024',s:5,m:'Айгерим',dd:4,ud:0},
@@ -597,16 +608,17 @@ const ph=[...upPh(1047),...stagePh(s,3)].slice(0,3);
 const subs=s===5?`<ul class="subs">${st.sub.map(([t,ok])=>`<li><span class="ck ${ok?'on':''}">${ok?CHECK:''}</span>${esc(t)}</li>`).join('')}</ul>`:'';
 const last=[...S.chat].reverse().find(m=>m.f==='mgr');
 const dn=DOCS.filter(d=>s>d.at).length,due=dueOf(o);
-const since=Math.max(0,Math.round((NOW-new Date(2026,10,14))/864e5));
+const since=Math.max(0,Math.round((NOW-new Date(2026,10,14))/864e5)),sv=S.svh.find(x=>x.id===1047);
 return `<div class="wrap">
 <section class="hero">
 <div class="carbox"><img class="car" src="${IMG('hero')}" alt="Белая Hyundai Santa Fe 2024"><div class="ov"><span class="pill">Этап ${s+1} из 8</span><h2>${esc(st.t)}</h2><p>Заказ № 1047 · Hyundai Santa Fe 2024 · 2.5 бензин</p></div></div>
 <div class="route" aria-label="Маршрут Инчхон — Хоргос — Алматы, пройдено ${POS[s]}%"><div class="trk"><i style="width:${POS[s]}%"></i><em style="left:70%"></em><b style="left:${POS[s]}%"></b></div><div class="ends"><span>Инчхон</span><span class="mid">Хоргос</span><span>Алматы</span></div></div>
 </section>
 <div class="bento">
-<div class="tile"><small>Выдача</small><b>${s===7?'Готово':'28 дек'}</b><span>${s===7?'ключи ждут вас':'ориентир'}</span></div>
+<div class="tile"><small>Выдача</small><b>${s===7?'Готово':S.slot?S.slot.replace(/ декабря.*/,' дек'):'28 дек'}</b><span>${s===7?'ключи ждут вас':S.slot?S.slot.split(', ')[1]+' · вы записаны':'ориентир'}</span></div>
 <div class="tile"><small>В работе</small><b>${days(since)}</b><span>с 14 ноября</span></div>
 <section class="tile wide"><h3>Что сейчас происходит</h3><p>${esc(st.x)}</p>${subs}${last?`<div class="msg"><b>Менеджер:</b> ${esc(last.t)}</div>`:''}</section>
+${sv?`<section class="tile wide"><h3>Склад и выдача</h3><p>Машина на складе временного хранения в Алматы ${days(sv.on)}. Хранение входит в цену под ключ — для вас бесплатно.</p><p class="sub">Сейчас: ${SVH_LO[sv.st]}${sv.st<4?' · дальше: '+SVH_LO[sv.st+1]:''}</p>${S.slot?`<div class="msg"><b>Вы записаны на выдачу:</b> ${esc(S.slot)}.${sv.st<4?' Подтвердим, когда таможня выпустит машину.':' Ждём вас на складе.'}</div>`:''}<button class="btn2" data-a="slotpick">${S.slot?'Изменить время':'Выбрать время выдачи'}</button></section>`:''}
 ${due?`<button class="tile pay" data-a="tab" data-v="money"><small>К оплате</small><b>${mln(due)}</b><span class="lnk">Оплатить</span></button>`:`<div class="tile"><small>К оплате</small><b>0 ₸</b><span>всё оплачено</span></div>`}
 <button class="tile" data-a="tab" data-v="docs"><small>Документы</small><b>${dn} из ${DOCS.length}</b><span class="lnk">Открыть</span></button>
 <section class="tile wide"><h3>Последние фото</h3><div class="phs">${ph.join('')}</div></section>
@@ -792,6 +804,7 @@ return `<div class="wrap">
 <p class="meta">Панель менеджера</p>
 <h2>${cars(list.filter(x=>x.s<7).length)} в работе</h2>
 <p class="sub">Обновлений сегодня: ${S.upd}. Нажмите на заказ, чтобы обновить его.</p>
+<a class="btn2" href="owner.html?as=${encodeURIComponent(o.m)}#today">Задачи на сегодня и поиск — на компьютере</a>
 </section>
 <section class="blk">
 <ul class="ol">${list.map(x=>`<li><button class="or ${x.id===o.id?'on':''}" data-a="sel" data-v="${x.id}" aria-pressed="${x.id===o.id}"><span><b>${esc(x.car)}</b><small>№ ${x.id} · ${esc(x.c)}${x.cn?' · контейнер '+x.cn:''}</small></span><span class="chip ${late(x)?'bad':x.s===7?'ok':''}">${esc(ST[x.s].k)}${late(x)?' · '+x.dd+' дн':''}</span></button></li>`).join('')}</ul>
@@ -832,6 +845,25 @@ return `<div class="wrap">
 </div>`).join('')}</section>
 </div>`}
 
+function vSvh(){
+const L=S.svh.map(s=>({s,o:ord(s.id)})).filter(x=>x.o),paid=L.filter(x=>x.s.on>=SV_FREE&&x.s.st<4),sum=L.reduce((a,x)=>a+svFee(x.s),0);
+return `<div class="wrap">
+<section class="hero">
+<p class="meta">Терминал СВХ · Алматы</p>
+<h2>${cars(L.length)} на складе</h2>
+<p class="sub">Бесплатно ${SV_FREE} дня, дальше ${fmt(SV_RATE)} в сутки (пример). Платное хранение: ${paid.length}, начислено ${fmt(sum)}.</p>
+<a class="btn2" href="owner.html?as=${encodeURIComponent('Айгерим')}#svh">Полный терминал на компьютере</a>
+</section>
+<section class="blk">${L.map(({s,o})=>`<div class="cnt">
+<div class="hd"><b>${esc(o.car)}</b><span class="chip ${s.fail?'bad':s.st>=4?'ok':''}">${s.fail?'СБКТС не пройден':esc(SVH_ST[s.st])}</span></div>
+<p class="sub">№ ${o.id} · ${esc(o.c)} · на складе ${days(s.on)} · хранение ${svFee(s)?`<b style="color:var(--warn)">${fmt(svFee(s))}</b>`:'0 ₸'}</p>
+<div class="steps s5" aria-hidden="true">${SVH_ST.map((x,i)=>`<i class="${i<s.st?'f':i===s.st?'c':''}"></i>`).join('')}</div>
+${s.fail?`<p class="why">${esc(s.fail)}</p>`:''}
+${s.id===1047&&S.slot?`<p class="sub">Клиент выбрал время выдачи: <b>${esc(S.slot)}</b></p>`:''}
+${s.fail?`<button class="cta" data-a="svretry" data-v="${s.id}">Повторная проверка пройдена</button>`:s.st<4?`<button class="cta" data-a="svnext" data-v="${s.id}">Отметить: «${SVH_ST[s.st+1]}»</button>`:`<button class="cta" data-a="svout" data-v="${s.id}">Забрали со склада</button>`}
+</div>`).join('')||'<p class="sub">На складе нет машин</p>'}</section>
+</div>`}
+
 function vLeads(){
 const L={new:['Новая',''],sent:['Подборка отправлена','no'],ok:['Одобрил лот','ok'],contract:['Договор','ok']};
 return `<div class="wrap">
@@ -864,7 +896,7 @@ return `<div class="wrap">
 <p class="meta">Панель владельца · видна только вам</p>
 <h2>${cars(active.length)} в работе</h2>
 <p class="sub">В декабре выдали 6 машин. Средний срок от договора до ключей — 41 день.</p>
-<a class="btn2" href="owner.html">Полная система на компьютере</a>
+<a class="btn2" href="owner.html?as=owner#today">Полная система на компьютере</a>
 <div class="kpis">
 <div class="kp ${lateL.length?'warn':''}"><small>Задержки</small><b>${lateL.length}</b><small>дольше обычного срока</small></div>
 <div class="kp ${quiet.length?'warn':''}"><small>Без новостей</small><b>${quiet.length}</b><small>клиенту не писали 3+ дня</small></div>
@@ -940,8 +972,8 @@ return `<div class="wrap">
 </section>
 </div>`}
 
-const V={order:vOrder,stages:vStages,money:vMoney,docs:vDocs,pick:vPick,lot:vLot,calc:vCalc,quote:vQuote,chat:vChat,mgr:vMgr,cont:vCont,leads:vLeads,owner:vOwner,cash:vCash,risk:vRisk};
-function modeOf(v){return['mgr','quote','cont','leads'].includes(v)?'manager':['owner','cash','risk'].includes(v)?'owner':'client'}
+const V={order:vOrder,stages:vStages,money:vMoney,docs:vDocs,pick:vPick,lot:vLot,calc:vCalc,quote:vQuote,chat:vChat,mgr:vMgr,cont:vCont,svh:vSvh,leads:vLeads,owner:vOwner,cash:vCash,risk:vRisk};
+function modeOf(v){return['mgr','quote','cont','svh','leads'].includes(v)?'manager':['owner','cash','risk'].includes(v)?'owner':'client'}
 
 function render(){
 if(!AIOK&&!smpP&&window.claude?.use)lightAI();
@@ -999,6 +1031,7 @@ if(a==='fix'){S.sel=+v;go('mgr');return}
 if(a==='next'){
 const o=sel();if(o.s>=7)return;
 o.s++;o.dd=0;touch(o);delete o.why;if(o.id!==1047)o.due=0;
+if(o.s===4&&!S.svh.some(x=>x.id===o.id))S.svh.push({id:o.id,on:0,st:0});if(o.s>=6)S.svh=S.svh.filter(x=>x.id!==o.id);
 S.d[o.id+':'+o.s]='с '+today();S.upd++;
 if(o.id===1047){note('Новый этап: «'+ST[o.s].t+'»');S.chat.push({f:'bot',t:'Новый этап по вашей машине: «'+ST[o.s].t+'».'})}
 render();toast('Заказ № '+o.id+' на этапе «'+ST[o.s].t+'». Клиенту ушло уведомление');
@@ -1011,9 +1044,20 @@ return}
 if(a==='cnext'){
 const c=S.conts.find(x=>x.id===v);if(!c||c.cs>=5)return;
 c.cs++;c.dd=0;c.gps=CST[c.cs]+', '+today()+' '+clock();S.upd++;
-for(const id of c.cars){const o=ord(id);touch(o);if(c.cs===5&&o.s===3){o.s=4;o.dd=0;delete o.why;S.d[o.id+':4']='с '+today()}}
+for(const id of c.cars){const o=ord(id);touch(o);if(c.cs===5&&o.s===3){o.s=4;o.dd=0;delete o.why;S.d[o.id+':4']='с '+today();if(!S.svh.some(x=>x.id===id))S.svh.push({id,on:0,st:0})}}
 render();toast(`Контейнер ${c.id}: «${CST[c.cs]}». Уведомление ушло ${pl(c.cars.length,'клиенту','клиентам','клиентам')}`);
 return}
+if(a==='svnext'||a==='svretry'||a==='svout'){
+const sv=S.svh.find(x=>x.id===+v),o=sv&&ord(sv.id);if(!o)return;
+let t;
+if(a==='svretry'){delete sv.fail;sv.st=2;delete o.why;t='повторная проверка пройдена, СБКТС получен'}
+else if(a==='svnext'){sv.st++;t=SVH_LO[sv.st];if(sv.st>=2&&o.s<5){o.s=5;o.dd=0;S.d[o.id+':5']='с '+today()}}
+else{S.svh=S.svh.filter(x=>x!==sv);o.s=6;o.dd=0;S.d[o.id+':6']='с '+today();t='машину забрали со склада, дальше постановка на учёт'}
+touch(o);S.upd++;
+if(o.id===1047){note('Склад: '+t);S.chat.push({f:'bot',t:'Новости со склада: '+t+'.'})}
+render();toast(`${o.car}: ${t}. Клиенту ушло уведомление`);return}
+if(a==='slotpick'){sheet(`<h3>Время выдачи</h3><p>Склад временного хранения, Алматы (адрес пришлём в WhatsApp). Возьмите удостоверение личности — остальные документы подготовит менеджер.</p>${SLOTS.map(([d,w])=>`<p class="slot-d">${d}, ${w}</p><div class="slots">${HRS.map(h=>`<button class="slot" data-a="slot" data-v="${d}, ${h}" aria-pressed="${S.slot===d+', '+h}">${h}</button>`).join('')}</div>`).join('')}`);return}
+if(a==='slot'){S.slot=v;closeSheet();note('Вы записаны на выдачу: '+v);render();toast('Записали на '+v+'. Напомним за день до выдачи');return}
 if(a==='lsend'){const l=S.leads.find(x=>x.id===+v);l.st='sent';l.late=0;l.t='только что';render();toast('Подборка с ценами под ключ ушла клиенту в WhatsApp');return}
 if(a==='lcontract'){const l=S.leads.find(x=>x.id===+v);l.st='contract';render();toast('Договор сформирован и ушёл клиенту на подпись');return}
 if(a==='approve'){
@@ -1076,7 +1120,7 @@ addEventListener('hashchange',()=>{fromHash();render()});
 if(/github\.io$/.test(location.hostname)){const t=document.createElement('script');t.src='https://telegram.org/js/telegram-web-app.js';t.onload=()=>{const w=window.Telegram?.WebApp;if(w&&w.initData){w.ready();w.expand();document.documentElement.classList.add('in-tg')}};document.head.appendChild(t)}
 const H=window.claude?.hot;
 H?.snapshot?.(()=>S);
-const boot=d=>{if(d&&d.v===3&&Array.isArray(d.orders))Object.assign(S,d);fromHash();render()};
+const boot=d=>{if(d&&d.v===4&&Array.isArray(d.orders))Object.assign(S,d);fromHash();render()};
 if(H?.ready)H.ready(boot);else boot(H?.data??{});
 }
 </script>
