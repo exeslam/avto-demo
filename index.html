@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Где моя машина</title>
+<meta name="claude:search" content="Кликабельное демо системы для компаний, которые возят автомобили под заказ в Казахстан из Кореи, Китая, США и ОАЭ. Клиент подбирает машину с проверкой по правилам Казахстана 2026 года (возраст к выпуску, Евро-5, личный ввоз или через ТОО) и точной ценой под ключ, видит этапы доставки с фото, оплаты с фиксированным курсом, документы и спрашивает ИИ-помощника в чате. Менеджер ведёт заявки, обновляет целый контейнер одним нажатием. Владелец видит задержки, маржу по каждой машине, долги партнёрам, курсовой риск и машины, которые подорожают из-за новых правил. Фото машин с Wikimedia Commons, все компании и цифры — пример.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--sky:light-dark(#00afca,#06323b);
+--ons:light-dark(#05232b,#e6f4f6);
+--bg:light-dark(#ffffff,#0d1a1f);
+--hero:light-dark(#dff4f8,#12303a);
+--card:light-dark(#f2f7f8,#15252c);
+--ink:light-dark(#0f2129,#e8f2f4);
+--mute:light-dark(#52666e,#9fb4bb);
+--line:light-dark(#dbe5e8,#243a42);
+--trk:light-dark(#bfe3ea,#24444e);
+--acc:#ff6a13;
+--cta:light-dark(#c9480c,#ff7a2e);
+--cti:light-dark(#ffffff,#1a0c04);
+--done:light-dark(#0090a8,#3cc8de);
+--bad:light-dark(#c0262d,#ff7b74)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.5 Onest,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{margin:0;line-height:1.1}
+p{margin:0}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.page{height:100%;display:flex;align-items:center;justify-content:center;gap:clamp(32px,5vw,72px);padding:24px}
+.intro{max-width:370px;color:var(--ons)}
+.intro h1{font-size:clamp(32px,4vw,48px);font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.lead{margin-top:14px;font-size:18px;line-height:1.4}
+.sw{display:inline-flex;margin-top:24px;background:light-dark(rgb(255 255 255/.45),rgb(0 0 0/.3));border-radius:14px;padding:4px}
+.sw button{border:0;background:none;color:var(--ons);padding:10px 16px;border-radius:10px;font-weight:600;cursor:pointer;min-height:44px}
+.sw button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 2px 8px rgb(0 0 0/.12)}
+.pts{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:10px;font-size:15px;line-height:1.4}
+.fine{margin-top:20px;font-size:14px;opacity:.85}
+.app{position:relative;display:flex;flex-direction:column;flex:none;width:400px;height:min(860px,100%);background:var(--bg);border-radius:30px;overflow:hidden;box-shadow:0 40px 80px -30px rgb(0 30 40/.55)}
+.ah{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.logo{width:38px;height:38px;flex:none}
+.nm{flex:1}
+.nm b{display:block;font-size:16px;line-height:1.2}
+.nm small{display:block;font-size:13px;color:var(--mute)}
+.bell{position:relative;width:44px;height:44px;border:0;border-radius:12px;background:var(--card);display:grid;place-items:center;cursor:pointer}
+.bell svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#badge{position:absolute;top:4px;right:4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--acc);color:#fff;font-size:13px;font-weight:700;line-height:20px;text-align:center}
+#badge[hidden]{display:none}
+#view{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.wrap{max-width:560px;margin:0 auto}
+.hero{background:var(--hero);padding:16px 16px 20px}
+.carbox{margin:-16px -16px 14px}
+.car{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.meta{font-size:14px;color:var(--mute)}
+.hero h2{font-size:clamp(24px,7vw,30px);font-weight:800;margin-top:6px;letter-spacing:-.01em}
+.sub{margin-top:6px;color:var(--mute);font-size:15px}
+.route{margin-top:18px;padding:0 10px}
+.trk{position:relative;height:8px;border-radius:4px;background:var(--trk)}
+.trk i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--done)}
+.trk b{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--acc);border:4px solid var(--hero)}
+.ends{display:flex;justify-content:space-between;margin:8px -10px 0;font-size:13px;color:var(--mute)}
+.blk{padding:20px 16px;border-top:1px solid var(--line)}
+.hero+.blk,.first{border-top:0}
+.blk h3{font-size:18px;font-weight:700;margin-bottom:10px}
+.back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--done);font-weight:600;padding:12px 16px 0;min-height:44px;cursor:pointer}
+.subs{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.subs li{display:flex;gap:10px;align-items:center}
+.ck{width:24px;height:24px;border-radius:50%;flex:none;border:2px solid var(--line);display:grid;place-items:center}
+.ck.on{background:var(--done);border-color:var(--done)}
+.ck svg{width:14px;height:14px}
+.cta{display:block;width:100%;margin-top:16px;min-height:50px;border:0;border-radius:14px;background:var(--cta);color:var(--cti);font-weight:700;font-size:16px;cursor:pointer}
+.cta:disabled{opacity:.45;cursor:default}
+.btn2{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:10px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);font-weight:600;cursor:pointer;text-align:center}
+.phs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ph{margin:0}
+.phb{display:block;width:100%;padding:0;border:0;background:none;border-radius:12px;cursor:zoom-in}
+.ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--card)}
+.ph figcaption{font-size:13px;color:var(--mute);margin-top:4px;line-height:1.3}
+.bigph{display:block;width:100%;border-radius:14px;margin-bottom:12px}
+.msg{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--card);font-size:15px}
+.mgr{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.av{width:48px;height:48px;border-radius:50%;background:var(--sky);color:var(--ons);display:grid;place-items:center;font-weight:800;flex:none}
+.mgr .who{flex:1 1 160px}
+.mgr .who b{display:block}
+.mgr .who span{font-size:14px;color:var(--mute)}
+.mgr .btn2{margin-top:0}
+.tl{list-style:none;margin:0;padding:4px 16px 24px}
+.tl li{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding-bottom:20px}
+.tl li::before{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl li.done::before{background:var(--done)}
+.dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center}
+.done .dot{background:var(--done);border-color:var(--done)}
+.dot svg{width:14px;height:14px}
+.now .dot{border:7px solid var(--acc)}
+.tl .d{font-size:13px;color:var(--mute)}
+.tl h4{font-size:17px;margin:2px 0 4px}
+.tl p{font-size:15px}
+.now h4{color:var(--cta)}
+.later{opacity:.6}
+.phs.sm{margin-top:10px}
+.bar{height:10px;border-radius:5px;background:var(--trk);margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--done)}
+.big{font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.rows li>span:first-child{flex:1 1 150px}
+.rows small{display:block;font-size:13px;color:var(--mute)}
+.amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{font-size:13px;padding:3px 10px;border-radius:20px;background:light-dark(#ffe5d6,#4a2512);color:light-dark(#9a3708,#ffb487);white-space:nowrap}
+.chip.ok{background:light-dark(#d6f1f6,#103a44);color:light-dark(#00687a,#7fdcec)}
+.chip.no{background:var(--card);color:var(--mute)}
+.chip.bad{background:light-dark(#fde3e2,#4a1717);color:light-dark(#a11d22,#ffaaa5)}
+.dl{list-style:none;margin:0;padding:0}
+.dl button{width:100%;display:flex;align-items:center;gap:12px;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;min-height:60px}
+.dl svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--done);stroke-width:1.8;stroke-linejoin:round}
+.dl .tx{flex:1}
+.dl .tx b{display:block;font-weight:600}
+.dl .tx small{font-size:14px;color:var(--mute)}
+.dl .wait svg{stroke:var(--mute)}
+.cf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cf label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.cf .wide{grid-column:1/-1}
+.cf input,.cf select,textarea,.cin{min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;color:var(--ink);width:100%}
+.cf .cb{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px}
+.cf .cb input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--cta)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:2px solid var(--ink);font-weight:800;font-size:20px}
+.note{margin-top:10px;font-size:14px;color:var(--mute)}
+.ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.or{width:100%;display:flex;gap:6px 10px;align-items:center;justify-content:space-between;flex-wrap:wrap;text-align:left;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);cursor:pointer}
+.or.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.or b{display:block;font-weight:600}
+.or small{font-size:13px;color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:12px 0 6px}
+.steps i{height:6px;border-radius:3px;background:var(--line)}
+.steps i.f{background:var(--done)}
+.steps i.c{background:var(--acc)}
+.lbl{display:block;margin-top:18px;font-size:14px;color:var(--mute)}
+textarea{margin-top:6px;resize:vertical}
+#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+#tabs button{border:0;background:none;display:grid;justify-items:center;align-content:center;gap:2px;padding:8px 2px;font-size:13px;color:var(--mute);cursor:pointer;min-height:58px}
+#tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tabs button[aria-current=page]{color:var(--cta);font-weight:600}
+.toast{position:absolute;left:12px;right:12px;top:70px;z-index:5;padding:12px 14px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px;line-height:1.35;box-shadow:0 10px 30px rgb(0 0 0/.25);opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .25s,transform .25s}
+.toast.on{opacity:1;transform:none}
+.toast.tg{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.toast.tg b{display:block;color:var(--done)}
+.sheet{position:absolute;inset:0;z-index:6;background:rgb(0 0 0/.42);display:flex;align-items:flex-end}
+.sheet[hidden]{display:none}
+.sh-in{width:100%;background:var(--bg);border-radius:22px 22px 0 0;padding:20px 16px 18px;max-height:82%;overflow:auto}
+.sh-in h3{font-size:20px;margin-bottom:10px}
+.sh-in p+p{margin-top:8px}
+.nl{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.nl li{padding:10px 12px;border-radius:12px;background:var(--card);font-size:15px}
+.nl small{display:block;color:var(--mute);font-size:13px}
+.cr{padding:0 16px 20px}
+.cr button{border:0;background:none;padding:10px 0;min-height:44px;font-size:13px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.crl{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px;font-size:15px}
+.crl a{color:var(--done)}
+.crl small{display:block;color:var(--mute);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.kp{background:var(--bg);border-radius:14px;padding:12px}
+.kp small{display:block;font-size:13px;color:var(--mute);line-height:1.3}
+.kp b{display:block;font-size:22px;font-weight:800;line-height:1.15;margin:2px 0;font-variant-numeric:tabular-nums}
+.kp.warn b{color:var(--cta)}
+.sb{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.sb li{display:grid;grid-template-columns:92px minmax(0,1fr) 22px;gap:10px;align-items:center;font-size:14px}
+.sb .b{height:10px;border-radius:5px;background:var(--trk);overflow:hidden}
+.sb .b i{display:block;height:100%;background:var(--done)}
+.sb em{font-style:normal;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.al{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.al li{padding:12px;border-radius:14px;border:1.5px solid var(--line)}
+.al li.lv-warn{border-left:5px solid var(--acc)}
+.al li.lv-bad{border-left:5px solid var(--bad)}
+.al li.lv-done{opacity:.6}
+.al b{display:block}
+.al small{display:block;font-size:14px;color:var(--mute)}
+.al p{font-size:15px;margin-top:6px}
+.al .why{margin-top:6px;font-size:15px;color:var(--cta);font-weight:600}
+.al .btn2{min-height:44px}
+.lots{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.lc{display:block;width:100%;padding:0;text-align:left;border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg);cursor:pointer}
+.lc img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--card)}
+.lc .in{display:grid;gap:4px;padding:12px}
+.lc b{font-size:17px}
+.lc small{font-size:14px;color:var(--mute)}
+.lc .pr{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.lc .pr strong{font-size:18px;font-variant-numeric:tabular-nums}
+.calcard{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border:0;border-radius:16px;background:var(--hero);text-align:left;cursor:pointer}
+.calcard svg{width:32px;height:32px;flex:none;fill:none;stroke:var(--cta);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.calcard b{display:block}
+.calcard small{display:block;font-size:14px;color:var(--mute)}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.chk li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;font-size:15px}
+.chk i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;color:#fff;background:var(--done)}
+.chk i.w{background:var(--acc)}
+.chk i.x{background:var(--bad)}
+.chk small{display:block;color:var(--mute);font-size:14px}
+.rg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rgc{border:1.5px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:4px;align-content:start}
+.rgc.best{border-color:var(--done);box-shadow:0 0 0 1px var(--done)}
+.rgc small{font-size:13px;color:var(--mute);line-height:1.3}
+.rgc strong{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.rgc .chip{justify-self:start;white-space:normal;max-width:100%}
+.warns{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.warns li{padding:10px 12px;border-radius:12px;background:light-dark(#fff1e8,#3a2214);font-size:15px}
+.warns li.x{background:light-dark(#fde3e2,#3d1616)}
+.safe{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.safe button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;text-align:left;min-height:48px}
+.safe button span:last-child{color:var(--done);font-weight:600;white-space:nowrap}
+.chat{display:flex;flex-direction:column;gap:8px;padding:16px}
+.bub{max-width:86%;padding:10px 12px;border-radius:16px;font-size:15px;line-height:1.4;white-space:pre-line}
+.bub small{display:block;font-size:12px;opacity:.75;margin-bottom:2px}
+.bub.me{align-self:flex-end;background:var(--cta);color:var(--cti);border-bottom-right-radius:6px}
+.bub.bot,.bub.mgr{align-self:flex-start;background:var(--card);border-bottom-left-radius:6px}
+.bub.mgr small{color:var(--done);opacity:1;font-weight:600}
+.qs{display:flex;gap:8px;overflow-x:auto;padding:0 16px 10px;scrollbar-width:none}
+.qs button{flex:none;border:1.5px solid var(--line);background:var(--bg);border-radius:20px;padding:8px 14px;min-height:40px;font-size:14px;cursor:pointer;white-space:nowrap}
+.cbar{position:sticky;bottom:0;display:flex;gap:8px;padding:10px 16px 12px;background:var(--bg);border-top:1px solid var(--line)}
+.cbar .cin{flex:1}
+.cbar button{flex:none;min-width:48px;min-height:48px;border:0;border-radius:12px;background:var(--cta);color:var(--cti);font-weight:700;padding:0 14px;cursor:pointer}
+.cnt{border:1.5px solid var(--line);border-radius:16px;padding:14px}
+.cnt+.cnt{margin-top:12px}
+.cnt .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.cnt .hd b{font-size:17px}
+.cnt .cars{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:15px}
+.cnt .cars li{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.src{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--card);color:var(--mute);white-space:nowrap}
+.aibox{display:grid;gap:6px;background:var(--hero);border-radius:16px;padding:14px;margin-bottom:16px}
+.aibox>small{font-size:14px;color:var(--mute)}
+.aibox textarea{margin-top:4px}
+.airow{display:flex;gap:8px;margin-top:10px}
+.airow>*{flex:1;margin-top:0!important}
+.aibox .note{margin-top:2px}
+.qmsg{white-space:pre-line;background:var(--card);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45}
+.in-tg .intro h1{display:none}
+.in-tg .intro{justify-content:center}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:820px){
+.page{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:0}
+.intro{max-width:none;display:flex;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 16px;flex-wrap:wrap}
+.intro h1{font-size:20px}
+.lead,.pts,.fine{display:none}
+.sw{margin:0}
+.sw button{padding:8px 12px}
+.app{width:100%;flex:1;height:auto;min-height:0;border-radius:0;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="page">
+<aside class="intro">
+<h1>Где моя машина</h1>
+<p class="lead">Демо системы для компаний, которые возят авто под заказ в Казахстан из Кореи, Китая, США и ОАЭ.</p>
+<div class="sw" role="group" aria-label="Режим демо">
+<button id="m-client" data-a="mode" data-v="client" aria-pressed="true">Клиент</button>
+<button id="m-manager" data-a="mode" data-v="manager" aria-pressed="false">Менеджер</button>
+<button id="m-owner" data-a="mode" data-v="owner" aria-pressed="false">Владелец</button>
+</div>
+<ul class="pts">
+<li><b>Клиент</b> подбирает машину с проверкой по правилам 2026 года и точной ценой под ключ, видит каждый этап с фото, платит без сюрпризов и спрашивает помощника в чате.</li>
+<li><b>Менеджер</b> вставляет объявление или скриншот — ИИ сам считает цену под ключ и пишет сообщение клиенту. Контейнер обновляется одним нажатием.</li>
+<li><b>Владелец</b> видит маржу по каждой машине, долги партнёрам, курсовой риск и машины, которые подорожают из-за новых правил.</li>
+</ul>
+<p class="fine">Компания «Мост Авто», клиенты, лоты и суммы — пример. Ставки по открытым источникам на декабрь 2026. Фото с Wikimedia Commons, номера размыты.</p>
+</aside>
+
+<main class="app">
+<header class="ah">
+<svg class="logo" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="11" fill="var(--sky)"/><path d="M8 25c3-8 7-12 11-12s8 4 11 12" fill="none" stroke="var(--ons)" stroke-width="3" stroke-linecap="round"/><path d="M6 26h26M13 26v-6M25 26v-6M19 26v-9" stroke="var(--ons)" stroke-width="2.6" stroke-linecap="round"/></svg>
+<div class="nm"><b>Мост Авто</b><small id="who">демо-компания · заказ № 1047</small></div>
+<button class="bell" data-a="bell" aria-label="Уведомления"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span id="badge" hidden>0</span></button>
+</header>
+<div id="view"></div>
+<nav id="tabs" aria-label="Разделы"></nav>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="sheet" class="sheet" hidden><div class="sh-in" role="dialog" aria-modal="true"><div id="sh-body"></div><button id="sh-close" class="btn2" data-a="close">Закрыть</button></div></div>
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const fmt=n=>Math.round(n).toLocaleString('ru-RU')+' ₸';
+const mln=n=>(n/1e6).toLocaleString('ru-RU',{maximumFractionDigits:1})+' млн ₸';
+const usd=n=>'$'+Math.round(n).toLocaleString('ru-RU');
+const NOW=new Date();
+const today=()=>new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+const clock=()=>new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+const dstr=d=>d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+const CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function pl(n,f1,f2,f5){const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?f1:a>=2&&a<=4&&(b<12||b>14)?f2:f5)}
+const days=n=>pl(n,'день','дня','дней'),cars=n=>pl(n,'машина','машины','машин');
+
+/* ---------- Правила и ставки 2026 (открытые источники, декабрь 2026) ---------- */
+const MRP=4325;
+const SVC=250000;   /* СБКТС, ЭПТС, брокер, СВХ — ориентир */
+const FEE=450000;   /* услуги компании */
+const ORIG={
+kr:{n:'Корея',days:60,log:2500},
+cn:{n:'Китай',days:45,log:2600},
+us:{n:'США',days:75,log:3500,warn:'Из США машины обычно идут через Грузию: проверяйте залоги и историю по VIN.'},
+ae:{n:'ОАЭ',days:70,log:2500,warn:'Маршрут из ОАЭ через Иран остановлен в марте 2026 — срок доставки уточняйте.'},
+jp:{n:'Япония',days:60,log:2500,rhd:true}};
+const mAge=(made,d)=>{const[y,m]=made.split('-').map(Number);return(d.getFullYear()-y)*12+(d.getMonth()+1-m)};
+function ageTxt(m){const y=Math.floor(m/12),r=m%12;return [y?pl(y,'год','года','лет'):'',r?r+' мес':''].filter(Boolean).join(' ')||'меньше месяца'}
+function compute(p){
+const o=ORIG[p.from],rel=new Date(NOW.getTime()+o.days*864e5);
+const aNow=mAge(p.made,NOW),a=mAge(p.made,rel);
+const ev=p.fuel==='ev',cc=+p.cc||0,U=+p.usd||0,E=+p.eur||0;
+const cv=((+p.price||0)+(+p.log||0))*U,ve=E?cv/E:0;
+const util=ev?0:cc<=1000?324375:cc<=2000?756875:cc<=3000?1081250:2486875;
+const reg=ev?(a<24?1081:a<36?108125:1081250):(a<24?1081:a<36?216250:2162500);
+const fixed=6*MRP+util+reg+17516+SVC+FEE;
+const why=[];
+if(o.rhd)why.push('правый руль — в Казахстане не регистрируют');
+if(a>60)why.push('к выпуску машине будет '+ageTxt(a)+', а лично можно ввозить только до 5 лет');
+if(!p.euro5)why.push('экокласс ниже Евро-5');
+if(p.quota)why.push('у вас уже был личный ввоз в этом году');
+let pers=null;
+if(!why.length){
+let pay;
+if(ev)pay=cv*.30;
+else if(a<36){const T=[[8500,.54,2.5],[16700,.48,3.5],[42300,.48,5.5],[84500,.48,7.5],[169000,.48,15],[1e12,.48,20]],t=T.find(x=>ve<=x[0]);pay=Math.max(ve*t[1],cc*t[2])*E}
+else pay=cc*(cc<=1000?1.5:cc<=1500?1.7:cc<=1800?2.5:cc<=2300?2.7:cc<=3000?3:3.6)*E;
+pers={pay,total:cv+pay+fixed}}
+let com=null;
+if(!o.rhd){
+let duty=ev?0:cv*.15;if(!ev&&a>84)duty=Math.max(duty,.6*cc*E);
+const exc=!ev&&cc>3000?cc*100:0,vat=(cv+duty+exc)*.16;
+com={duty,exc,vat,total:cv+duty+exc+vat+fixed}}
+const warn=[];
+if(aNow<36&&a>=36)warn.push({t:`Пока машина едет, ей исполнится 3 года — регистрация вырастет с 216 250 до 2 162 500 ₸. Это уже учтено в цене.`});
+if(!why.length&&a>54&&a<=60)warn.push({t:`Запас до 5 лет — ${60-a} мес. Если доставка задержится, личный ввоз закроется.`});
+if(o.warn)warn.push({t:o.warn});
+if(o.rhd)warn.push({t:'Праворульные машины в Казахстане не регистрируют. Такой лот мы не выкупаем.',x:1});
+return{o,rel,aNow,a,cv,util,reg,fixed,why,pers,com,warn,ev,cc,euro5:!!p.euro5}}
+function best(r){if(!r.com&&!r.pers)return null;if(!r.pers)return'com';if(!r.com)return'pers';return r.com.total<=r.pers.total?'com':'pers'}
+
+/* ---------- Данные демо ---------- */
+const IMG=k=>'img/'+k+'.jpg';
+const CREDITS=[
+['Santa Fe: главное фото','Alexander Migl','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:2024_Hyundai_Santa_Fe_(MX5)_IMG_5295.jpg'],
+['Santa Fe: осмотр кузова','Alexander Migl','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:2024_Hyundai_Santa_Fe_(MX5)_IMG_5309.jpg'],
+['Santa Fe: фото с аукциона','OWS Photography','CC BY 4.0','https://commons.wikimedia.org/wiki/File:Hyundai_Santa_Fe_(MX5)_Washington_DC_Metro_Area,_USA.jpg'],
+['Судно-автовоз','Farid mernissi','CC BY 4.0','https://commons.wikimedia.org/wiki/File:Car_carrier_GLOVIS_SUMMIT_au_port.jpg'],
+['Алматы','Dauren Nabijan','CC0','https://commons.wikimedia.org/wiki/File:Almaty_Skyline_from_the_K%C3%B6k_T%C3%B6be_hill.jpg'],
+['Kia Sorento','Benespit','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:2023_Kia_Sorento_MQ4_1.jpg'],
+['Genesis GV70','Alexander Migl','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Genesis_GV70_IAA_2021_1X7A0228.jpg'],
+['Kia Carnival','Chanokchon','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:2021_Kia_Carnival_SXL.jpg'],
+['BYD Song Plus в Алматы','Nikolai Bulykin','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D1%8B,_BYD_Song_Plus_%D0%BD%D0%B0_%D0%A8%D0%B5%D0%B2%D1%87%D0%B5%D0%BD%D0%BA%D0%BE.jpg']];
+
+const ST=[
+{k:'Договор',t:'Договор и предоплата',d:'14 ноября',x:'Подписали договор, вы внесли предоплату за автомобиль.'},
+{k:'Покупка',t:'Покупка в Корее',d:'18 ноября',x:'Машину купили на аукционе, проверили кузов и пробег, сняли на фото.',ph:[['Фото с аукциона','auction'],['Осмотр кузова','body']]},
+{k:'Отправка',t:'Отправка из порта Инчхон',d:'27 ноября',x:'Машина погружена на судно-автовоз. Коносамент лежит в документах.',ph:[['Судно-автовоз','ship']]},
+{k:'В пути',t:'В пути',d:'27 ноября — 12 декабря',x:'Машина едет в Казахстан. Здесь появляются отметки о движении.'},
+{k:'Прибыла',t:'Прибыла в Казахстан',d:'15 декабря',x:'Машина на складе временного хранения, её осмотрели после дороги.',ph:[['Прибыла в Алматы','almaty']]},
+{k:'Оформление',t:'Оформление',d:'с 16 декабря',x:'Лаборатория СБКТС, ЭПТС, утильсбор и таможенная декларация. Обычно это 5–10 рабочих дней.',sub:[['Лаборатория СБКТС и видео с 4 сторон',1],['ЭПТС',1],['Утильсбор оплачен',0],['Декларация и выпуск',0]]},
+{k:'Учёт',t:'Постановка на учёт',d:'ожидается',x:'Регистрация машины и получение номеров в спецЦОН.'},
+{k:'Выдача',t:'Выдача ключей',d:'ориентир 28 декабря',x:'Встречаемся на складе: вы проверяете машину и забираете ключи.'}];
+const NORM=[3,10,7,25,3,10,5,3];
+const POS=[3,10,22,52,76,86,94,100];
+const MONEY=[
+{n:'Автомобиль в Корее',a:13090000,at:-1},
+{n:'Доставка до Алматы',a:1170000,at:-1},
+{n:'Таможенные платежи и НДС',a:4870000,at:5},
+{n:'Утильсбор',a:1081250,at:5},
+{n:'СБКТС, ЭПТС, регистрация, номера',a:500000,at:6},
+{n:'Услуги компании',a:450000,at:7}];
+const DOCS=[
+{n:'Договор с ТОО «Мост Авто»',at:0,ok:'Подписан 14 ноября'},
+{n:'Отчёт осмотра в Корее',at:1,ok:'Фото, толщина краски, история по Encar'},
+{n:'Инвойс с аукциона',at:1,ok:'Загружен 18 ноября'},
+{n:'Коносамент',at:2,ok:'Загружен 27 ноября'},
+{n:'СБКТС',at:4,ok:'Получен 17 декабря'},
+{n:'ЭПТС',at:4,ok:'Получен 19 декабря'},
+{n:'Таможенная декларация',at:5,ok:'Выпуск разрешён',w:'Оформляется'},
+{n:'Свидетельство о регистрации',at:6,ok:'Готово',w:'После постановки на учёт'}];
+const LOTS=[
+{id:'L1',img:'hero',car:'Hyundai Santa Fe',ver:'2.5 бензин, Calligraphy',from:'kr',made:'2024-06',km:18000,cc:2497,fuel:'gas',price:27500,hist:'Без ДТП по отчёту Encar, один владелец',src:'Encar · лот 3918472'},
+{id:'L2',img:'sorento',car:'Kia Sorento',ver:'2.5 бензин, Signature',from:'kr',made:'2024-01',km:26000,cc:2497,fuel:'gas',price:24300,hist:'Один страховой случай: замена бампера',src:'Encar · лот 3902741'},
+{id:'L3',img:'gv70',car:'Genesis GV70',ver:'2.5T AWD',from:'kr',made:'2022-04',km:52000,cc:2497,fuel:'gas',price:26900,hist:'Без ДТП, два владельца',src:'K Car · лот 771409'},
+{id:'L4',img:'carnival',car:'Kia Carnival',ver:'3.5 бензин, 9 мест',from:'kr',made:'2021-05',km:71000,cc:3470,fuel:'gas',price:22800,hist:'Без ДТП, не такси',src:'Lotte · лот 51208'},
+{id:'L5',img:'byd',car:'BYD Song Plus',ver:'электро, Flagship',from:'cn',made:'2025-09',km:0,cc:0,fuel:'ev',price:19500,hist:'Новый, экспорт через дилера',src:'Дилер в Сиане'}];
+const lotP=l=>({from:l.from,price:l.price,log:ORIG[l.from].log,cc:l.cc,fuel:l.fuel,made:l.made,euro5:true,quota:false,usd:S.calc.usd,eur:S.calc.eur});
+const CST=['Погрузка в порту','Море до Китая','Ж/д по Китаю','Граница: досмотр','Станция Алматы','Выгружен на СВХ'];
+const DEALS=[
+['Hyundai Palisade 2023','KMHR…3317',24800000,23650000],
+['Kia K8 2023','KNAL…8820',18900000,18050000],
+['Hyundai Tucson 2024','KMHJ…1174',15400000,14560000],
+['Genesis G80 2022','KMTG…5521',27300000,26480000,'Ошибка в расчёте пошлины съела 420 тыс. ₸'],
+['Kia Sportage 2024','KNAP…2093',14200000,13190000],
+['BYD Han 2025','LGXC…6608',17600000,16700000]];
+const PARTNERS=[
+['Агент в Корее (Сеул)','за 3 машины контейнера K-2',8600000,'до 25 декабря'],
+['Ж/д перевозчик','контейнер K-2 и C-1',2350000,'до 28 декабря'],
+['Таможенный брокер','5 деклараций',380000,'до 30 декабря'],
+['Лаборатория СБКТС','3 машины',160000,'оплачено частично']];
+const VIEWS=['order','stages','money','docs','pick','lot','calc','chat','mgr','quote','cont','leads','owner','cash','risk'];
+const PARENT={docs:'order',lot:'pick',calc:'pick'};
+const IC={
+car:'<path d="M3 15l2.2-5.2A2 2 0 0 1 7 8.6h10a2 2 0 0 1 1.8 1.2L21 15v3h-2.2M5.2 18H3v-3M9 18h6"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+list:'<circle cx="6" cy="5" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M11 5h9M11 12h9M11 19h9"/>',
+card:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M15 15h3"/>',
+search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+box:'<path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/>',
+inbox:'<path d="M4 13l2.5-7h11L20 13v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',
+gauge:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>',
+alert:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>',
+calc:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h1M12 12h1M15.5 12h0M8.5 16h1M12 16h1M15.5 16h0"/>'};
+const TABS={
+client:[['order','Заказ','car'],['stages','Этапы','list'],['money','Оплаты','card'],['pick','Подбор','search'],['chat','Чат','chat']],
+manager:[['mgr','Заказы','list'],['quote','Расчёт','calc'],['cont','Контейнеры','box'],['leads','Заявки','inbox']],
+owner:[['owner','Сводка','gauge'],['cash','Деньги','card'],['risk','Риски','alert']]};
+const photos={};
+
+let S={v:3,mode:'client',view:'order',cv:'order',sel:1047,lot:'L2',notes:[],seen:0,d:{},upd:2,msg:'',draft:'',approved:{},
+chat:[{f:'bot',t:'Здравствуйте, Айдар! Я помощник «Мост Авто». Отвечаю по заказу № 1047 круглосуточно: где машина, сколько платить, когда выдача, какие документы готовы.'}],
+orders:[
+{id:1047,c:'Айдар К.',car:'Hyundai Santa Fe 2024',s:5,m:'Айгерим',dd:4,ud:0},
+{id:1052,c:'Мадина С.',car:'Kia Sorento 2023',s:3,m:'Айгерим',dd:31,ud:5,cn:'K-2',why:'Контейнер K-2 стоит на досмотре на границе'},
+{id:1075,c:'Руслан Т.',car:'Hyundai Tucson 2024',s:3,m:'Данияр',dd:12,ud:1,cn:'K-2'},
+{id:1078,c:'Жанна Е.',car:'Kia K5 2023',s:3,m:'Айгерим',dd:12,ud:6,cn:'K-2'},
+{id:1058,c:'Алия Б.',car:'BYD Song Plus 2025',s:3,m:'Данияр',dd:6,ud:2,cn:'C-1'},
+{id:1069,c:'Арман Ж.',car:'Zeekr 001 2025',s:3,m:'Айгерим',dd:6,ud:4,cn:'C-1'},
+{id:1055,c:'Ержан Т.',car:'Genesis GV70 2022',s:1,m:'Данияр',dd:3,ud:1},
+{id:1061,c:'Тимур Н.',car:'Kia Carnival 2021',s:0,m:'Айгерим',dd:1,ud:0,due:2000000},
+{id:1063,c:'Нурлан А.',car:'Hyundai Palisade 2023',s:4,m:'Данияр',dd:2,ud:1},
+{id:1066,c:'Сауле М.',car:'Kia Carnival 2024',s:5,m:'Данияр',dd:14,ud:4,why:'Не прошла лабораторию СБКТС, ждём повторную проверку',due:3950000},
+{id:1072,c:'Дана Е.',car:'Hyundai Tucson 2024',s:6,m:'Данияр',dd:3,ud:0,due:210000}],
+conts:[
+{id:'K-2',no:'TGHU 623491-8',r:'Инчхон → Ляньюньган → Алматы',cs:3,dd:9,gps:'Хоргос, 18 декабря 14:20',cars:[1052,1075,1078]},
+{id:'C-1',no:'CSNU 771204-5',r:'Сиань → Хоргос → Алматы',cs:2,dd:4,gps:'Урумчи, 19 декабря 22:05',cars:[1058,1069]}],
+leads:[
+{id:1,n:'Дамир С.',src:'Instagram',t:'12 мин назад',q:'Sorento или Santa Fe до 20 млн, 2023–2024 год',st:'new',quota:0},
+{id:2,n:'Айгуль М.',src:'WhatsApp',t:'2 ч назад',q:'Минивэн на 8 мест, бюджет 22 млн',st:'new',late:1,quota:0},
+{id:3,n:'Бекзат Р.',src:'Калькулятор',t:'сегодня, 09:40',q:'Посчитал BYD Song Plus — хочет такой же',st:'sent',quota:1},
+{id:4,n:'Ольга В.',src:'2ГИС',t:'вчера',q:'Camry 2024 из ОАЭ',st:'sent',quota:0,warn:'Маршрут из ОАЭ через Иран остановлен в марте 2026 — сроки уточнить до договора'},
+{id:5,n:'Ерлан Б.',src:'Kolesa',t:'вчера',q:'Palisade 2023, сколько выйдет под ключ?',st:'contract',quota:0}],
+risks:[
+{id:'r1',o:1075,lv:'warn',t:'Tucson 2024: почти 3 года',x:'3 года исполнится 1 февраля, выпуск по плану 25 января. Опоздание на неделю — и регистрация вырастет с 216 250 до 2 162 500 ₸.',sum:1946250,a:'Предупредить клиента и ускорить выпуск'},
+{id:'r2',o:1061,lv:'bad',t:'Carnival 2021: личный ввоз закрыт',x:'С 30 декабря лично можно ввезти только машину до 5 лет и Евро-5. К выпуску Carnival будет 5 лет 9 мес. Договор составлен под личный ввоз — нужно оформлять через ТОО и пересчитать цену до оплаты.',sum:0,a:'Пересчитать договор'},
+{id:'r3',o:1078,lv:'bad',t:'Kia K5: второй ввоз клиента за год',x:'При заявке клиент отметил, что уже ввозил машину в марте 2026. Второй личный ввоз в году не оформят — только через компанию.',sum:0,a:'Перевести на ввоз через ТОО'},
+{id:'r4',o:1055,lv:'warn',t:'GV70 2022: запас до 5 лет — 2 месяца',x:'К выпуску машине будет 4 года 10 мес. Задержка больше 2 месяцев закроет личный ввоз.',sum:0,a:'Поставить контроль сроков'}],
+calc:{from:'kr',price:'24000',log:'2500',cc:'1999',fuel:'gas',y:'2023',mo:'10',euro5:true,quota:false,usd:'467.5',eur:'540'}};
+let lastV='';
+
+/* ---------- ИИ (claude.ai) ---------- */
+const CHAT_AI=false; /* ИИ в чате клиента включим позже */
+let AIOK=false,SMP=null,smpP=null,shot=null,busy=false,aiSt='',aiTxt='';
+function getAI(){if(SMP)return Promise.resolve(SMP);if(!window.claude?.use)return Promise.resolve(null);if(!smpP)smpP=window.claude.use('sample').then(x=>(SMP=x),()=>null);return smpP}
+function lightAI(){getAI().then(x=>{if(x&&!AIOK){AIOK=true;render()}})}
+const RATE={USD:1,KRW:1/1400,CNY:1/7.1,AED:1/3.6725,JPY:1/150,EUR:540/467.5};
+const PARSE=`Ты помогаешь компании, которая возит машины под заказ в Казахстан. Извлеки из объявления (текст и/или скриншот) параметры машины.
+Ответь только JSON без пояснений:
+{"car":"марка, модель и комплектация","from":"kr|cn|us|ae|jp","price":число,"cur":"USD|KRW|CNY|AED|JPY|EUR","y":год выпуска,"mo":месяц выпуска 1-12 или null,"cc":объём двигателя в см³ (0 для электро),"fuel":"gas|hyb|ev","km":пробег в км или null,"note":"одна короткая фраза по-русски о том, что важно покупателю (ДТП, замены деталей, число владельцев), или пустая строка"}
+Подсказки: на Encar и K Car цена в 만원 — умножь на 10 000, валюта KRW. 연식 — год и месяц выпуска (23/05 = май 2023). 배기량 — объём, 주행거리 — пробег. 연료: 가솔린 и 디젤 = gas, 하이브리드 = hyb, 전기 = ev. Che168, Dongchedi, 万 и юани — Китай (万 = 10 000 юаней). Copart, IAAI, Manheim — США. Дубай и AED — ОАЭ. Если поля нет, ставь null.`;
+function aiBox(){if(!AIOK)return'';
+return `<div class="aibox"><b>Вставьте объявление</b><small>Текст с Encar, Che168, Copart, сообщение клиента или скриншот — ИИ сам заполнит поля</small>
+<textarea id="ai-txt" rows="3" placeholder="Например: 2023 Kia Sorento 2.5 бензин, 34 000 км, 3 150 만원">${esc(aiTxt)}</textarea>
+<div class="airow"><label class="btn2" for="ai-img">${shot?'Скриншот ✓':'Скриншот'}</label><input id="ai-img" type="file" accept="image/*" hidden><button class="cta" data-a="parse" ${busy?'disabled':''}>${busy?'Читаю…':'Разобрать'}</button></div>
+${aiSt?`<p class="note" role="status">${esc(aiSt)}</p>`:''}</div>`}
+async function parse(){
+const s=await getAI();if(!s||busy)return;
+if(!aiTxt.trim()&&!shot){aiSt='Вставьте текст объявления или выберите скриншот';render();return}
+busy=true;aiSt='ИИ читает объявление…';render();
+try{const lim=await (s.limits?s.limits().catch(()=>null):null);const opts={};if(shot&&lim?.images)opts.images=[shot];
+applyParse(await s.json(PARSE+'\n\nОбъявление:\n'+(aiTxt.trim()||'(текста нет, смотри скриншот)'),opts))}
+catch(e){aiSt=e?.code==='rate_limited'?'ИИ сейчас занят, попробуйте через минуту':e?.code==='not_granted'?'Доступ к ИИ не разрешён':'Не получилось разобрать, заполните поля вручную';if(e?.code==='not_granted')AIOK=false}
+busy=false;render()}
+function applyParse(v){
+if(!v||typeof v!=='object'){aiSt='Не получилось разобрать, заполните поля вручную';return}
+const c=S.calc,miss=[];
+if(ORIG[v.from])c.from=v.from;
+if(['gas','hyb','ev'].includes(v.fuel))c.fuel=v.fuel;
+const cur=String(v.cur||'USD').toUpperCase(),rt=RATE[cur];c.src='';let pr=+v.price||0;
+if((cur==='KRW'&&pr>0&&pr<1e5)||(cur==='CNY'&&pr>0&&pr<1e3))pr*=1e4;
+if(pr>0&&rt&&pr*rt>=1000){c.price=String(Math.round(pr*rt/100)*100);if(cur!=='USD')c.src=`${pr.toLocaleString('ru-RU')} ${cur} ≈ ${usd(pr*rt)} по курсу-примеру`}else miss.push('цену');
+if(+v.y>1990&&+v.y<=NOW.getFullYear())c.y=String(+v.y);else miss.push('год');
+if(+v.mo>=1&&+v.mo<=12)c.mo=String(+v.mo).padStart(2,'0');else{c.mo='06';miss.push('месяц выпуска (поставил июнь)')}
+let cc=+v.cc;if(cc>0&&cc<10)cc=Math.round(cc*1000);
+if(c.fuel==='ev')c.cc='0';else if(cc>0)c.cc=String(Math.round(cc));else miss.push('объём двигателя');
+c.log=String(ORIG[c.from].log);
+c.car=String(v.car||'').slice(0,80);c.km=+v.km>0?Math.round(+v.km):0;c.note=String(v.note||'').slice(0,200);
+aiSt='Готово: '+(c.car||'машина')+'. '+(miss.length?'Проверьте: '+miss.join(', ')+'.':'Проверьте поля ниже.')+(c.src?' '+c.src+'.':'')}
+function quoteText(r){
+const c=S.calc,b=best(r);if(!b)return'';
+const x=r[b],o=r.o,alt=b==='com'?'pers':'com',L=[];
+L.push(`${c.car||'Автомобиль'} ${c.y}${c.km?', '+c.km.toLocaleString('ru-RU')+' км':''}, ${o.n}`);
+L.push(`Цена под ключ в Алматы: ${fmt(x.total)} — ${b==='com'?'ввоз через компанию':'личный ввоз на вас'}.`);
+if(r[alt])L.push(`${b==='com'?'Личный ввоз':'Через компанию'} вышло бы ${fmt(r[alt].total)}.`);
+L.push(`В цене: машина и доставка ${mln(r.cv)}, ${b==='pers'?'единый таможенный платёж '+mln(x.pay):'пошлина и НДС '+mln(x.duty+x.exc+x.vat)}, утильсбор ${fmt(r.util)}, регистрация ${fmt(r.reg)}, лаборатория, брокер и номера.`);
+L.push(`Срок: около ${days(o.days)}, выпуск ориентировочно ${dstr(r.rel)}`);
+for(const w of r.warn)L.push('Важно: '+w.t);
+L.push(`Курс 1 $ = ${String(c.usd).replace('.',',')} ₸ фиксируем в договоре. Платежи только на счёт ТОО.`);
+L.push('Мост Авто');
+return L.join('\n')}
+function quoteBlock(r){const t=quoteText(r);if(!t)return'<p class="note">Такую машину в Казахстан не ввезти — сообщение не собрать.</p>';
+return `<h3 style="margin-top:20px">Сообщение клиенту</h3><div class="qmsg">${esc(t)}</div>
+<div class="airow"><button class="btn2" data-a="qcopy">Скопировать</button><a class="cta" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">В WhatsApp</a></div>`}
+function chatPrompt(q){
+const o=me(),s=o.s,st=ST[s];
+const money=MONEY.map(r=>`${r.n}: ${fmt(r.a)} — ${s>r.at?'оплачено':r.at===s?'к оплате сейчас':'позже'}`).join('\n');
+const docs=DOCS.map(d=>`${d.n}: ${s>d.at?d.ok:(d.w||'появится позже')}`).join('\n');
+const hist=S.chat.slice(-10,-2).map(m=>(m.f==='me'?'Клиент: ':m.f==='mgr'?'Менеджер: ':'Помощник: ')+m.t).join('\n');
+return `Ты — помощник компании «Мост Авто» (Алматы), которая возит машины под заказ из Кореи, Китая и США. Отвечаешь клиенту в чате мини-приложения по его заказу. Сегодня ${today()}.
+Пиши по-русски, коротко: 1–4 предложения, дружелюбно, без markdown, звёздочек и списков. Опирайся только на данные ниже. Не придумывай сроки, суммы и факты, которых нет в данных. Если ответа в данных нет, вопрос про скидку, изменение договора, жалобу или клиент просит человека — скажи, что передал вопрос менеджеру Айгерим и она ответит в течение 15 минут, и допиши в самом конце метку [МЕНЕДЖЕР].
+Общие правила, если спросят: платежи только на счёт ТОО через Kaspi, никогда на карту менеджера; курс зафиксирован в договоре; с 30.12.2026 личный ввоз только для машин до 5 лет и Евро-5; одна машина в год на человека.
+
+ЗАКАЗ № 1047. Клиент: Айдар К. Машина: Hyundai Santa Fe 2024, 2.5 бензин, белая, из Кореи (порт Инчхон).
+Сейчас этап ${s+1} из 8: «${st.t}» (${dateOf(1047,s)}). ${st.x}${s===5?' Готово: '+st.sub.filter(x=>x[1]).map(x=>x[0]).join(', ')+'. Осталось: '+st.sub.filter(x=>!x[1]).map(x=>x[0]).join(', ')+'.':''}
+Этапы: ${ST.map((x,i)=>`${i+1}. ${x.t} — ${i<s?'пройден':i===s?'сейчас':'впереди'} (${dateOf(1047,i)})`).join('; ')}.
+Выдача: ориентир 28 декабря, на складе в Алматы.
+Платежи, всего ${fmt(MONEY.reduce((a,r)=>a+r.a,0))}, курс 1 $ = 467,5 ₸ зафиксирован:
+${money}
+Документы:
+${docs}
+Менеджер: Айгерим, +7 700 555 01 47, Telegram и WhatsApp.
+
+ПЕРЕПИСКА
+${hist||'(пусто)'}
+
+Новый вопрос клиента: ${q}`}
+async function draft(){const s=await getAI();if(!s||busy)return;const o=sel();busy=true;
+const ta=$('#mg-note');if(ta)ta.value='ИИ пишет…';
+const c=o.cn&&S.conts.find(x=>x.id===o.cn);
+try{const res=await s(`Ты менеджер компании «Мост Авто», которая возит машины под заказ в Казахстан. Напиши клиенту короткое сообщение для WhatsApp: 2–3 предложения, по-русски, обращение по имени, тепло и по делу, без markdown. Не придумывай фактов сверх данных. Если машина задерживается, честно назови причину и что делаем.
+Клиент: ${o.c}. Машина: ${o.car}. Этап ${o.s+1} из 8: «${ST[o.s].t}» — ${ST[o.s].x} На этапе ${days(o.dd)}, обычно до ${days(NORM[o.s])}.${o.why?' Причина задержки: '+o.why+'.':''}${c?' Едет в контейнере '+c.id+', статус: '+CST[c.cs]+', GPS: '+c.gps+'.':''}${dueOf(o)?' К оплате сейчас: '+fmt(dueOf(o))+'.':''}`,{cache:false,onText:({text})=>{const e=$('#mg-note');if(e)e.value=text}});
+S.msg=(res.text||'').trim()}catch(e){S.msg='';toast(e?.code==='rate_limited'?'ИИ занят, попробуйте через минуту':'Не получилось написать черновик')}
+busy=false;render()}
+
+/* ---------- Помощники ---------- */
+function me(){return S.orders.find(o=>o.id===1047)}
+function ord(id){return S.orders.find(o=>o.id===id)}
+function sel(){return ord(S.sel)||S.orders[0]}
+function dateOf(id,i){return S.d[id+':'+i]||ST[i].d}
+function note(x){S.notes.unshift({t:clock(),x})}
+function touch(o){if(o)o.ud=0}
+function dueOf(o){return o.id===1047?MONEY.filter(r=>r.at===o.s).reduce((a,r)=>a+r.a,0):(o.due||0)}
+function late(o){return o.s<7&&o.dd>NORM[o.s]}
+function tile(cap,url){return `<figure class="ph"><button class="phb" data-a="ph" data-v="${esc(url)}" data-c="${esc(cap)}" aria-label="Открыть фото: ${esc(cap)}"><img src="${esc(url)}" alt="${esc(cap)}" loading="lazy"></button><figcaption>${esc(cap)}</figcaption></figure>`}
+function stagePh(s,max){const out=[];for(let i=Math.min(s,7);i>=0&&out.length<max;i--){const p=ST[i].ph;if(p)for(let j=p.length-1;j>=0&&out.length<max;j--)out.push(tile(p[j][0],IMG(p[j][1])))}return out}
+function upPh(id){return (photos[id]||[]).slice().reverse().map(p=>tile(p.cap,p.u))}
+const back=(v,t)=>`<button class="back" data-a="tab" data-v="${v}">‹ ${esc(t)}</button>`;
+
+/* ---------- Клиент ---------- */
+function vOrder(){
+const o=me(),s=o.s,st=ST[s];
+const ph=[...upPh(1047),...stagePh(s,3)].slice(0,3);
+const subs=s===5?`<ul class="subs">${st.sub.map(([t,ok])=>`<li><span class="ck ${ok?'on':''}">${ok?CHECK:''}</span>${esc(t)}</li>`).join('')}</ul>`:'';
+const last=[...S.chat].reverse().find(m=>m.f==='mgr');
+const dn=DOCS.filter(d=>s>d.at).length;
+return `<div class="wrap">
+<section class="hero">
+<div class="carbox"><img class="car" src="${IMG('hero')}" alt="Белая Hyundai Santa Fe 2024"></div>
+<p class="meta">Заказ № 1047 · Hyundai Santa Fe 2024 · 2.5 бензин</p>
+<h2>${esc(st.t)}</h2>
+<p class="sub">Этап ${s+1} из 8 · ${s===7?'машина готова к выдаче':'выдача: ориентир 28 декабря'}</p>
+<div class="route" aria-label="Маршрут Инчхон — Алматы, пройдено ${POS[s]}%"><div class="trk"><i style="width:${POS[s]}%"></i><b style="left:${POS[s]}%"></b></div><div class="ends"><span>Инчхон</span><span>Алматы</span></div></div>
+</section>
+<section class="blk">
+<h3>Что сейчас происходит</h3>
+<p>${esc(st.x)}</p>
+${subs}
+${last?`<div class="msg"><b>Менеджер:</b> ${esc(last.t)}</div>`:''}
+${dueOf(o)?`<button class="cta" data-a="tab" data-v="money">Оплатить ${fmt(dueOf(o))}</button>`:''}
+<button class="btn2" data-a="tab" data-v="chat">Спросить помощника</button>
+</section>
+<section class="blk"><h3>Последние фото</h3><div class="phs">${ph.join('')}</div></section>
+<section class="blk">
+<h3>Документы</h3>
+<p class="sub" style="margin-top:0">Готово ${dn} из ${DOCS.length}: договор, отчёт осмотра, инвойс, коносамент, СБКТС и ЭПТС.</p>
+<button class="btn2" data-a="tab" data-v="docs">Открыть документы</button>
+</section>
+<section class="blk">
+<h3>Безопасная сделка</h3>
+<ul class="safe">
+<li><button data-a="safe" data-v="pay"><span>Платежи только на счёт ТОО</span><span>Как проверить</span></button></li>
+<li><button data-a="safe" data-v="lot"><span>Ваш лот на аукционе</span><span>Encar</span></button></li>
+<li><button data-a="safe" data-v="bl"><span>Коносамент на судно</span><span>Номер</span></button></li>
+<li><button data-a="safe" data-v="sbkts"><span>СБКТС на машину</span><span>Номер</span></button></li>
+</ul>
+</section>
+<section class="blk mgr">
+<span class="av">АЖ</span>
+<div class="who"><b>Айгерим, ваш менеджер</b><span>+7 700 555 01 47</span></div>
+<button class="btn2" data-a="tg" style="flex:1 1 180px">Написать в Telegram</button>
+</section>
+<section class="blk">
+<h3>Приведите друга</h3>
+<p>Друг получает скидку 100 000 ₸ на услуги, а вы — столько же, когда он купит машину.</p>
+<button class="btn2" data-a="copy">Скопировать ссылку-приглашение</button>
+</section>
+<p class="cr"><button data-a="credits">Фото для примера с Wikimedia Commons: авторы и лицензии</button></p>
+</div>`}
+
+function vStages(){
+const s=me().s;
+return `<div class="wrap">
+<section class="blk first"><h3>Этапы заказа № 1047</h3><p class="sub">Каждый этап с датой и фото. Фото добавляет менеджер.</p></section>
+<ol class="tl">${ST.map((x,i)=>{
+const cls=i<s?'done':i===s?'now':'later';
+const ph=i<=s&&x.ph?`<div class="phs sm">${x.ph.map(([c,k])=>tile(c,IMG(k))).join('')}</div>`:'';
+return `<li class="${cls}"><span class="dot">${i<s?CHECK:''}</span><div><p class="d">${esc(dateOf(1047,i))}</p><h4>${esc(x.t)}</h4><p>${esc(x.x)}</p>${ph}</div></li>`}).join('')}</ol>
+</div>`}
+
+function vMoney(){
+const s=me().s;
+const rows=MONEY.map(r=>({...r,paid:s>r.at}));
+const total=rows.reduce((a,r)=>a+r.a,0),paid=rows.filter(r=>r.paid).reduce((a,r)=>a+r.a,0);
+const due=rows.filter(r=>!r.paid&&r.at===s),dueSum=due.reduce((a,r)=>a+r.a,0);
+return `<div class="wrap">
+<section class="hero">
+<p class="meta">Под ключ, заказ № 1047</p>
+<p class="big" style="margin-top:6px">${fmt(total)}</p>
+<div class="bar"><i style="width:${Math.round(paid/total*100)}%"></i></div>
+<p class="sub">Оплачено ${fmt(paid)} · осталось ${fmt(total-paid)}</p>
+</section>
+${due.length?`<section class="blk">
+<h3>К оплате сейчас</h3>
+<p class="big">${fmt(dueSum)}</p>
+<p class="sub">${due.map((r,i)=>esc(i?r.n.toLowerCase():r.n)).join(' и ')}</p>
+<button class="cta" data-a="pay">Оплатить через Kaspi</button>
+</section>`:''}
+<section class="blk">
+<h3>Без сюрпризов</h3>
+<ul class="chk">
+<li><i>✓</i><div>Курс зафиксирован в договоре: 1 $ = 467,5 ₸<small>Если доллар вырастет, ваша сумма не изменится.</small></div></li>
+<li><i>✓</i><div>СВХ, брокер, лаборатория и номера уже в сумме<small>Доплат «на выдаче» не будет.</small></div></li>
+<li><i>✓</i><div>Каждый платёж — на счёт ТОО с чеком<small>Чеки лежат в документах.</small></div></li>
+</ul>
+</section>
+<section class="blk">
+<h3>Из чего складывается</h3>
+<ul class="rows">${rows.map(r=>`<li><span>${esc(r.n)}</span><span class="amt">${fmt(r.a)}</span><span class="chip ${r.paid?'ok':r.at===s?'':'no'}">${r.paid?'оплачено':r.at===s?'к оплате':'позже'}</span></li>`).join('')}</ul>
+</section>
+</div>`}
+
+function vDocs(){
+const s=me().s;
+const ic='<svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>';
+return `<div class="wrap">${back('order','Заказ')}
+<section class="blk first"><h3>Документы по заказу</h3><p class="sub">Всё в одном месте: не нужно искать в переписке.</p></section>
+<section class="blk" style="padding-top:0;border-top:0"><ul class="dl">${DOCS.map((d,i)=>{const ok=s>d.at;
+return `<li><button class="${ok?'':'wait'}" data-a="doc" data-v="${i}">${ic}<span class="tx"><b>${esc(d.n)}</b><small>${esc(ok?d.ok:(d.w||'Появится позже'))}</small></span><span class="chip ${ok?'ok':'no'}">${ok?'есть':'ждём'}</span></button></li>`}).join('')}</ul></section>
+</div>`}
+
+function lotSum(l){
+const r=compute(lotP(l)),b=best(r);
+if(!b)return{r,b,chip:'<span class="chip bad">не ввезти</span>',price:'—'};
+const chip=r.why.length?'<span class="chip">только через компанию</span>':r.warn.length?'<span class="chip">есть риск</span>':'<span class="chip ok">проходит</span>';
+return{r,b,chip,price:fmt(r[b].total)}}
+
+function vPick(){
+return `<div class="wrap">
+<section class="blk first">
+<h3>Подбор под ваш запрос</h3>
+<p class="sub" style="margin:-4px 0 14px">Sorento или Santa Fe, 2022–2024, до 25 млн ₸. Каждый лот уже проверен по правилам Казахстана 2026 года.</p>
+<button class="calcard" data-a="tab" data-v="calc"><svg viewBox="0 0 24 24">${IC.calc}</svg><span><b>Посчитать свою машину</b><small>Нашли лот сами — покажем цену под ключ и проверим правила</small></span></button>
+</section>
+<section class="blk" style="padding-top:0;border-top:0">
+<ul class="lots">${LOTS.map(l=>{const x=lotSum(l);
+return `<li><button class="lc" data-a="lot" data-v="${l.id}"><img src="${IMG(l.img)}" alt="${esc(l.car)}" loading="lazy"><span class="in"><b>${esc(l.car)} ${l.made.slice(0,4)}</b><small>${esc(l.ver)} · ${l.km?l.km.toLocaleString('ru-RU')+' км':'новый'} · ${esc(ORIG[l.from].n)}</small><span class="pr"><strong>${x.price}</strong>${x.chip}</span></span></button></li>`}).join('')}</ul>
+<p class="note">Лоты и номера лотов — пример. В рабочей версии подборку присылает менеджер из каталога аукционов.</p>
+</section>
+</div>`}
+
+function regimes(r){
+const b=best(r);
+const card=(k,title)=>{const x=r[k];
+if(!x)return `<div class="rgc"><small>${title}</small><strong>недоступен</strong><small>${k==='pers'?esc(r.why.join('; ')):'праворульные не регистрируют'}</small></div>`;
+return `<div class="rgc ${b===k?'best':''}"><small>${title}</small><strong>${mln(x.total)}</strong>${b===k&&r.com&&r.pers?`<span class="chip ok">дешевле на ${mln(Math.abs(r.com.total-r.pers.total))}</span>`:''}</div>`};
+return `<div class="rg">${card('com','Через компанию (ТОО)')}${card('pers','Личный ввоз на вас')}</div>`}
+function breakdown(r){
+const b=best(r);if(!b)return'';
+const x=r[b];
+const rows=[['Машина и доставка до границы',r.cv,'таможенная стоимость']];
+if(b==='pers')rows.push(['Единый платёж (пошлина и налоги)',x.pay,r.ev?'электро: около 30% стоимости':r.a<36?'до 3 лет: 48–54%, но не меньше ставки за см³':'3–5 лет: ставка за см³']);
+else{rows.push(['Пошлина',x.duty,r.ev?'электро: 0%':'15%']);if(x.exc)rows.push(['Акциз',x.exc,'больше 3 л: 100 ₸ за см³']);rows.push(['НДС',x.vat,'16% с 2026 года'])}
+rows.push(['Таможенный сбор',6*MRP,'6 МРП'],['Утильсбор',r.util,r.ev?'электро: 0':'по объёму двигателя'],['Первичная регистрация',r.reg,'возраст к выпуску: '+ageTxt(r.a)],['Номера и техпаспорт',17516,''],['СБКТС, ЭПТС, брокер, СВХ',SVC,'ориентир'],['Услуги компании',FEE,'']);
+return `<ul class="rows">${rows.map(([n,a,h])=>`<li><span>${esc(n)}${h?`<small>${esc(h)}</small>`:''}</span><span class="amt">${fmt(a)}</span></li>`).join('')}</ul><div class="tot"><span>Под ключ</span><span>${fmt(x.total)}</span></div>`}
+function checks(r,l){
+const it=[];
+it.push(r.o.rhd?['x','Правый руль','В Казахстане такие машины не регистрируют']:['✓','Левый руль','']);
+it.push(r.ev?['✓','Электромобиль','Утильсбор 0, регистрация машины до 2 лет — 1 081 ₸']:r.euro5?['✓','Евро-5 и выше','Обязательно для личного ввоза с 30 декабря 2026']:['x','Ниже Евро-5','С 30 декабря 2026 лично не ввезти, только через компанию']);
+const ag='Возраст к выпуску ('+dstr(r.rel)+'): '+ageTxt(r.a);
+it.push(r.a>60?['x',ag,'Старше 5 лет: лично не ввезти, только через компанию']:(r.aNow<36&&r.a>=36)?['!',ag,'Исполнится 3 года в пути: регистрация 2 162 500 ₸ вместо 216 250']:r.a>54?['!',ag,'Запас до 5 лет — '+(60-r.a)+' мес']:['✓',ag,'']);
+it.push(r.pers?['✓','Личный ввоз возможен','Один раз в год на человека, владелец = декларант']:['!','Личный ввоз закрыт',r.why.join('; ')]);
+return `<ul class="chk">${it.map(([k,t,s])=>`<li><i class="${k==='x'?'x':k==='!'?'w':''}">${k==='x'?'✕':k}</i><div>${esc(t)}${s?`<small>${esc(s)}</small>`:''}</div></li>`).join('')}</ul>`}
+
+function vLot(){
+const l=LOTS.find(x=>x.id===S.lot)||LOTS[0],r=compute(lotP(l)),b=best(r),cap=Math.round(l.price*1.03/100)*100;
+return `<div class="wrap">${back('pick','Подбор')}
+<section class="hero">
+<div class="carbox"><img class="car" src="${IMG(l.img)}" alt="${esc(l.car)}"></div>
+<p class="meta">${esc(l.src)} · ${esc(ORIG[l.from].n)}</p>
+<h2>${esc(l.car)} ${l.made.slice(0,4)}</h2>
+<p class="sub">${esc(l.ver)} · выпуск ${l.made.slice(5)}.${l.made.slice(0,4)} · ${l.km?l.km.toLocaleString('ru-RU')+' км':'новый'}<br>${esc(l.hist)}</p>
+</section>
+<section class="blk"><h3>Проверка по правилам Казахстана</h3>${checks(r,l)}</section>
+<section class="blk"><h3>Цена под ключ</h3>${regimes(r)}${r.warn.length?`<ul class="warns">${r.warn.map(w=>`<li class="${w.x?'x':''}">${esc(w.t)}</li>`).join('')}</ul>`:''}</section>
+${b?`<section class="blk"><h3>Из чего сумма</h3>${breakdown(r)}
+<p class="note">Цена лота ${usd(l.price)} по курсу 1 $ = ${esc(S.calc.usd)} ₸. Ставки по открытым источникам на декабрь 2026, в рабочей версии их обновляет компания.</p>
+${S.approved[l.id]?`<button class="cta" disabled>Покупка одобрена — менеджер торгуется</button>`:`<button class="cta" data-a="approve" data-v="${l.id}">Одобрить покупку до ${usd(cap)}</button>`}
+<p class="note">Менеджер выкупит лот, только если цена на торгах не выше. Дороже — сначала спросим вас.</p></section>`:''}
+</div>`}
+
+function vCalc(){return calcPage(false)}
+function vQuote(){return calcPage(true)}
+function calcPage(mg){
+const yrs=[];for(let y=NOW.getFullYear();y>=NOW.getFullYear()-14;y--)yrs.push(y);
+const M=['01','02','03','04','05','06','07','08','09','10','11','12'];
+return `<div class="wrap">${mg?'':back('pick','Подбор')}
+<section class="blk first">
+<h3>${mg?'Расчёт для клиента':'Сколько выйдет под ключ'}</h3>
+<p class="sub" style="margin-bottom:14px">${mg?'Вставьте объявление или сообщение клиента — получите цену под ключ, проверку правил и готовый текст для WhatsApp.':'Считаем по правилам 2026 года: возраст на дату выпуска, личный ввоз или через компанию.'}</p>
+${aiBox()}
+<form class="cf" id="cf">
+<label>Откуда<select id="k-from">${Object.entries(ORIG).map(([k,o])=>`<option value="${k}">${o.n}</option>`).join('')}</select></label>
+<label>Топливо<select id="k-fuel"><option value="gas">Бензин или дизель</option><option value="hyb">Гибрид</option><option value="ev">Электро</option></select></label>
+<label>Цена машины, $<input id="k-price" type="number" inputmode="numeric" min="0" step="100"></label>
+<label>Доставка до границы, $<input id="k-log" type="number" inputmode="numeric" min="0" step="100"></label>
+<label>Год выпуска<select id="k-y">${yrs.map(y=>`<option>${y}</option>`).join('')}</select></label>
+<label>Месяц выпуска<select id="k-mo">${M.map(m=>`<option>${m}</option>`).join('')}</select></label>
+<label class="wide">Объём двигателя, см³<input id="k-cc" type="number" inputmode="numeric" min="0" step="1"></label>
+<label>Курс $, ₸<input id="k-usd" type="number" inputmode="decimal" min="0" step="0.5"></label>
+<label>Курс €, ₸<input id="k-eur" type="number" inputmode="decimal" min="0" step="0.5"></label>
+<label class="cb wide"><input id="k-euro5" type="checkbox">Экокласс Евро-5 или выше</label>
+<label class="cb wide"><input id="k-quota" type="checkbox">В этом году я уже ввозил машину на себя</label>
+</form>
+<div id="calc-res" style="margin-top:16px"></div>
+${mg?'<div id="q-msg"></div>':'<button class="cta" data-a="lead">Отправить расчёт менеджеру</button>'}
+<p class="note">Курсы и ставки — пример на декабрь 2026. Гибриды считаются как бензиновые: ставку утильсбора для них уточняйте.</p>
+</section>
+</div>`}
+function calcP(){const c=S.calc;return{from:c.from,price:c.price,log:c.log,cc:c.fuel==='ev'?0:c.cc,fuel:c.fuel,made:c.y+'-'+c.mo,euro5:c.euro5,quota:c.quota,usd:c.usd,eur:c.eur}}
+function calcRes(){const el=$('#calc-res');if(!el)return;const r=compute(calcP());
+el.innerHTML=`${S.calc.car?`<p class="meta" style="margin-bottom:10px"><b style="color:var(--ink)">${esc(S.calc.car)}</b>${S.calc.km?' · '+S.calc.km.toLocaleString('ru-RU')+' км':''}${S.calc.note?'<br>'+esc(S.calc.note):''}</p>`:''}${checks(r)}<div style="margin-top:14px">${regimes(r)}</div>${r.warn.length?`<ul class="warns">${r.warn.map(w=>`<li class="${w.x?'x':''}">${esc(w.t)}</li>`).join('')}</ul>`:''}<div style="margin-top:8px">${breakdown(r)}</div>`;const q=$('#q-msg');if(q)q.innerHTML=quoteBlock(r)}
+function initCalc(){const c=S.calc;for(const k of['from','fuel','price','log','y','mo','cc','usd','eur'])$('#k-'+k).value=c[k];$('#k-euro5').checked=!!c.euro5;$('#k-quota').checked=!!c.quota;calcRes()}
+
+function answer(q){
+const o=me(),s=o.s,st=ST[s],t=q.toLowerCase();
+if(/менеджер|человек|позов|позвать|оператор|живой/.test(t))return{f:'bot',t:'Позвала Айгерим — она ответит в течение 15 минут. Вся переписка сохранится здесь.',esc:1};
+if(/где|статус|этап|сейчас|машин/.test(t))return{f:'bot',t:`Ваша Santa Fe на этапе «${st.t}» — это ${s+1} из 8.\n${st.x}${s===5?'\nГотово: '+st.sub.filter(x=>x[1]).map(x=>x[0]).join(', ')+'.\nОсталось: '+st.sub.filter(x=>!x[1]).map(x=>x[0].toLowerCase()).join(', ')+'.':''}`};
+if(/плат|сколько|деньг|долг|сумм|kaspi|каспи/.test(t)){const d=dueOf(o);return{f:'bot',t:d?`Сейчас к оплате ${fmt(d)}: таможенные платежи и утильсбор. Курс зафиксирован в договоре, сумма не изменится. Оплатить можно во вкладке «Оплаты».`:'Сейчас платить ничего не нужно. Следующий платёж я покажу заранее.'}}
+if(/когда|выдач|срок|забрать|ключ/.test(t))return{f:'bot',t:'Ориентир выдачи — 28 декабря. Если срок сдвинется, я сразу напишу и объясню причину.'};
+if(/документ|сбктс|эптс|декларац|коносамент|договор/.test(t))return{f:'bot',t:'Готовы: '+DOCS.filter(d=>s>d.at).map(d=>d.n).join(', ')+'.\nОформляются: '+DOCS.filter(d=>s<=d.at).map(d=>d.n).join(', ')+'.'};
+return{f:'bot',t:'В данных заказа ответа нет. Передала вопрос Айгерим — она ответит в течение 15 минут.',esc:1}}
+
+function vChat(){
+return `<div class="wrap" style="min-height:100%;display:flex;flex-direction:column">
+<div class="chat" style="flex:1">${S.chat.map(m=>`<div class="bub ${m.f}">${m.f==='mgr'?'<small>Айгерим, менеджер</small>':m.f==='bot'?'<small>Помощник'+(m.ai?' · ИИ':'')+'</small>':''}<span>${esc(m.t)}</span></div>`).join('')}</div>
+<div class="qs">${['Где моя машина?','Сколько ещё платить?','Когда выдача?','Какие документы готовы?','Позвать менеджера'].map(x=>`<button data-a="ask" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+<form class="cbar" id="cbar"><input class="cin" id="c-in" placeholder="Напишите вопрос" aria-label="Вопрос помощнику" autocomplete="off"><button type="button" data-a="askin" aria-label="Отправить">➤</button></form>
+<p class="note" style="padding:0 16px 14px;margin:0">${CHAT_AI&&AIOK?'Отвечает ИИ по данным заказа. Если ответа нет, зовёт менеджера.':'В рабочей версии отвечает ИИ по данным заказа.'} Переписка хранится в компании, а не в телефоне менеджера.</p>
+</div>`}
+
+/* ---------- Менеджер ---------- */
+function vMgr(){
+const o=sel(),list=S.orders,ups=upPh(o.id),c=o.cn&&S.conts.find(x=>x.id===o.cn);
+return `<div class="wrap">
+<section class="hero">
+<p class="meta">Панель менеджера</p>
+<h2>${cars(list.filter(x=>x.s<7).length)} в работе</h2>
+<p class="sub">Обновлений сегодня: ${S.upd}. Нажмите на заказ, чтобы обновить его.</p>
+</section>
+<section class="blk">
+<ul class="ol">${list.map(x=>`<li><button class="or ${x.id===o.id?'on':''}" data-a="sel" data-v="${x.id}" aria-pressed="${x.id===o.id}"><span><b>${esc(x.car)}</b><small>№ ${x.id} · ${esc(x.c)}${x.cn?' · контейнер '+x.cn:''}</small></span><span class="chip ${late(x)?'bad':x.s===7?'ok':''}">${esc(ST[x.s].k)}${late(x)?' · '+x.dd+' дн':''}</span></button></li>`).join('')}</ul>
+</section>
+<section class="blk">
+<h3>${esc(o.car)}</h3>
+<p class="sub">№ ${o.id} · ${esc(o.c)} · этап ${o.s+1} из 8: ${esc(ST[o.s].t)}</p>
+<p class="sub">На этапе ${days(o.dd)}, обычно до ${days(NORM[o.s])}${late(o)?' — <b style="color:var(--bad)">задержка</b>':''}</p>
+${o.why?`<p class="msg">${esc(o.why)}</p>`:''}
+<div class="steps" aria-hidden="true">${ST.map((x,i)=>`<i class="${i<o.s?'f':i===o.s?'c':''}"></i>`).join('')}</div>
+${c?`<button class="btn2" data-a="tab" data-v="cont">Машина в контейнере ${esc(c.id)}: ${esc(CST[c.cs])}</button>`:''}
+<button class="cta" data-a="next" ${o.s>=7?'disabled':''}>${o.s>=7?'Это последний этап':'Перевести на этап «'+esc(ST[o.s+1].t)+'»'}</button>
+<label class="btn2" for="mg-file">Добавить фото</label>
+<input id="mg-file" type="file" accept="image/*" multiple hidden>
+${ups.length?`<div class="phs" style="margin-top:12px">${ups.slice(0,6).join('')}</div>`:''}
+<label class="lbl" for="mg-note">Сообщение клиенту</label>
+<textarea id="mg-note" rows="3" placeholder="Например: машину осмотрели, всё в порядке"></textarea>
+${AIOK?'<button class="btn2" data-a="draft">Черновик от ИИ по статусу заказа</button>':''}
+<button class="btn2" data-a="send">Отправить клиенту</button>
+<p class="note">Каждое действие приходит клиенту уведомлением. В демо сообщения по заказу № 1047 видны в режиме «Клиент», во вкладке «Чат».</p>
+</section>
+</div>`}
+
+function vCont(){
+return `<div class="wrap">
+<section class="hero">
+<p class="meta">Контейнеры в пути</p>
+<h2>${pl(S.conts.length,'контейнер','контейнера','контейнеров')}, ${cars(S.conts.reduce((a,c)=>a+c.cars.length,0))}</h2>
+<p class="sub">Машины едут по 3–4 в контейнере. Обновите статус один раз — уведомление получат все клиенты контейнера.</p>
+</section>
+<section class="blk">${S.conts.map(c=>`<div class="cnt">
+<div class="hd"><b>Контейнер ${esc(c.id)}</b><span class="chip ${c.cs===5?'ok':''}">${esc(CST[c.cs])}</span></div>
+<p class="sub">${esc(c.no)} · ${esc(c.r)}</p>
+<div class="steps" style="grid-template-columns:repeat(6,minmax(0,1fr))" aria-hidden="true">${CST.map((x,i)=>`<i class="${i<c.cs?'f':i===c.cs?'c':''}"></i>`).join('')}</div>
+<p class="sub">GPS: ${esc(c.gps)} · ${c.dd?'на этапе '+days(c.dd):'обновлено сегодня'}</p>
+<ul class="cars">${c.cars.map(id=>{const o=ord(id);return `<li><span>${esc(o.car)}</span><small style="color:var(--mute)">${esc(o.c)} · № ${o.id}</small></li>`}).join('')}</ul>
+<button class="cta" data-a="cnext" data-v="${esc(c.id)}" ${c.cs>=5?'disabled':''}>${c.cs>=5?'Выгружен, машины на СВХ':'Отметить: «'+esc(CST[c.cs+1])+'»'}</button>
+</div>`).join('')}</section>
+</div>`}
+
+function vLeads(){
+const L={new:['Новая',''],sent:['Подборка отправлена','no'],ok:['Одобрил лот','ok'],contract:['Договор','ok']};
+return `<div class="wrap">
+<section class="hero">
+<p class="meta">Заявки из всех каналов</p>
+<h2>${pl(S.leads.filter(l=>l.st==='new'||l.st==='ok').length,'ждёт','ждут','ждут')} ответа</h2>
+<p class="sub">Instagram, WhatsApp, 2ГИС, Kolesa и калькулятор — в одном списке. Заявка не потеряется в личке менеджера.</p>
+</section>
+<section class="blk"><ul class="al">${S.leads.map(l=>`<li class="${l.late?'lv-warn':''}">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap"><b>${esc(l.n)}</b><span class="src">${esc(l.src)}</span></div>
+<small>${esc(l.t)}${l.late?' · без ответа':''}</small>
+<p>${esc(l.q)}</p>
+<p style="margin-top:8px"><span class="chip ${L[l.st][1]}">${L[l.st][0]}</span> <span class="chip ${l.quota?'':'ok'}">${l.quota?'уже ввозил в 2026 — только через ТОО':'личный ввоз свободен'}</span></p>
+${l.warn?`<p class="why">${esc(l.warn)}</p>`:''}
+${l.st==='new'?`<button class="btn2" data-a="lsend" data-v="${l.id}">Отправить подборку</button>`:l.st==='ok'?`<button class="btn2" data-a="lcontract" data-v="${l.id}">Оформить договор</button>`:''}
+</li>`).join('')}</ul></section>
+</div>`}
+
+/* ---------- Владелец ---------- */
+function vOwner(){
+const list=S.orders,active=list.filter(o=>o.s<7);
+const lateL=active.filter(late),quiet=active.filter(o=>o.ud>=3).sort((a,b)=>b.ud-a.ud);
+const payL=list.filter(o=>dueOf(o)>0),pay=payL.reduce((a,o)=>a+dueOf(o),0);
+const rk=S.risks.filter(r=>!r.done);
+const cnt=ST.map((x,i)=>list.filter(o=>o.s===i).length),mx=Math.max(1,...cnt);
+const mgrs=[...new Set(list.map(o=>o.m))].map(m=>{const l=list.filter(o=>o.m===m);return{m,n:l.length,late:l.filter(late).length,quiet:l.filter(o=>o.ud>=3).length}});
+const open=o=>`<button class="btn2" data-a="fix" data-v="${o.id}">Открыть заказ № ${o.id}</button>`;
+return `<div class="wrap">
+<section class="hero">
+<p class="meta">Панель владельца · видна только вам</p>
+<h2>${cars(active.length)} в работе</h2>
+<p class="sub">В декабре выдали 6 машин. Средний срок от договора до ключей — 41 день.</p>
+<div class="kpis">
+<div class="kp ${lateL.length?'warn':''}"><small>Задержки</small><b>${lateL.length}</b><small>дольше обычного срока</small></div>
+<div class="kp ${quiet.length?'warn':''}"><small>Без новостей</small><b>${quiet.length}</b><small>клиенту не писали 3+ дня</small></div>
+<div class="kp"><small>Ждём от клиентов</small><b>${mln(pay)}</b><small>по ${payL.length} ${payL.length%10===1&&payL.length%100!==11?'заказу':'заказам'}</small></div>
+<div class="kp ${rk.length?'warn':''}"><small>Риски по правилам</small><b>${rk.length}</b><small>машины подорожают или не пройдут</small></div>
+</div>
+</section>
+<section class="blk">
+<h3>Застряли</h3>
+${lateL.length?`<ul class="al">${lateL.map(o=>`<li><b>${esc(o.car)}</b><small>№ ${o.id} · ${esc(o.c)} · менеджер ${esc(o.m)}</small><small>«${esc(ST[o.s].t)}» уже ${days(o.dd)}, обычно до ${days(NORM[o.s])}</small>${o.why?`<p class="why">${esc(o.why)}</p>`:''}${open(o)}</li>`).join('')}</ul>`:'<p>Все машины идут в срок.</p>'}
+</section>
+<section class="blk">
+<h3>Где сейчас машины</h3>
+<ul class="sb">${ST.map((x,i)=>`<li><span>${esc(x.k)}</span><span class="b"><i style="width:${Math.round(cnt[i]/mx*100)}%"></i></span><em>${cnt[i]}</em></li>`).join('')}</ul>
+</section>
+<section class="blk">
+<h3>Клиенты без новостей</h3>
+<p class="sub" style="margin:-4px 0 12px">Если клиенту долго не пишут, он начинает звонить и нервничать.</p>
+${quiet.length?`<ul class="al">${quiet.map(o=>`<li><b>${esc(o.car)}</b><small>${esc(o.c)} · менеджер ${esc(o.m)} · последнее обновление ${days(o.ud)} назад</small>${open(o)}</li>`).join('')}</ul>`:'<p>Всем клиентам писали за последние 3 дня.</p>'}
+</section>
+<section class="blk">
+<h3>Менеджеры</h3>
+<ul class="rows">${mgrs.map(x=>`<li><span>${esc(x.m)}</span><span class="amt">${pl(x.n,'заказ','заказа','заказов')}</span><span class="chip ${x.late||x.quiet?'':'ok'}">${x.late?'задержек: '+x.late:x.quiet?'без новостей: '+x.quiet:'всё в срок'}</span></li>`).join('')}</ul>
+<p class="note">Каждое утро эта сводка приходит владельцу в Telegram.</p>
+</section>
+</div>`}
+
+function vCash(){
+const ds=DEALS.map(([n,v,p,c,w])=>({n,v,p,c,w,m:p-c})),sum=ds.reduce((a,d)=>a+d.m,0);
+const debt=PARTNERS.reduce((a,p)=>a+p[2],0),inv=42000,fx=inv*467.5*.05;
+return `<div class="wrap">
+<section class="hero">
+<p class="meta">Деньги · декабрь</p>
+<h2>Маржа ${mln(sum)}</h2>
+<p class="sub">${pl(ds.length,'машина выдана','машины выданы','машин выдано')}, в среднем ${mln(sum/ds.length)} с машины.</p>
+<div class="kpis">
+<div class="kp"><small>Предоплаты клиентов</small><b>${mln(48600000)}</b><small>ещё не потрачены на машины</small></div>
+<div class="kp warn"><small>Должны партнёрам</small><b>${mln(debt)}</b><small>${PARTNERS.length} партнёра</small></div>
+<div class="kp"><small>Инвойсы в долларах</small><b>${usd(inv)}</b><small>ещё не оплачены</small></div>
+<div class="kp warn"><small>Если доллар +5%</small><b>−${mln(fx)}</b><small>клиентам курс зафиксирован</small></div>
+</div>
+</section>
+<section class="blk">
+<h3>Маржа по каждой машине</h3>
+<ul class="rows">${ds.map(d=>`<li><span>${esc(d.n)}<small>VIN ${esc(d.v)} · продали за ${mln(d.p)}</small>${d.w?`<small style="color:var(--bad)">${esc(d.w)}</small>`:''}</span><span class="amt">${fmt(d.m)}</span><span class="chip ${d.w?'bad':'ok'}">${(d.m/d.p*100).toLocaleString('ru-RU',{maximumFractionDigits:1})}%</span></li>`).join('')}</ul>
+<p class="note">Себестоимость собирается сама: цена лота, комиссия аукциона, доставка, таможня, утильсбор, лаборатория, бонус менеджера.</p>
+</section>
+<section class="blk">
+<h3>Кому и сколько должны</h3>
+<ul class="rows">${PARTNERS.map(([n,f,a,d])=>`<li><span>${esc(n)}<small>${esc(f)}</small></span><span class="amt">${fmt(a)}</span><span class="chip no">${esc(d)}</span></li>`).join('')}</ul>
+</section>
+</div>`}
+
+function vRisk(){
+const rk=S.risks,open=rk.filter(r=>!r.done),money=open.reduce((a,r)=>a+r.sum,0);
+return `<div class="wrap">
+<section class="hero">
+<p class="meta">Риски по правилам ввоза</p>
+<h2>${open.length?pl(open.length,'машина','машины','машин')+' под риском':'Рисков нет'}</h2>
+<p class="sub">${money?'Можно потерять '+mln(money)+'. ':''}Система сверяет каждую машину в работе с правилами на дату выпуска, а не на дату покупки.</p>
+</section>
+<section class="blk">
+<h3>Ближайшие изменения</h3>
+<ul class="chk">
+<li><i class="w">!</i><div>30 декабря 2026: личный ввоз — только Евро-5 и не старше 5 лет<small>Касается заказов № 1061 и № 1055</small></div></li>
+<li><i>✓</i><div>С 22 сентября утильсбор и с 12 октября регистрационный сбор — до выпуска<small>Уже учтено в этапах оформления</small></div></li>
+<li><i>✓</i><div>3 года машины: регистрация 216 250 → 2 162 500 ₸<small>Проверяется по дате выпуска каждой машины</small></div></li>
+</ul>
+</section>
+<section class="blk">
+<h3>Что сделать</h3>
+<ul class="al">${rk.map(r=>{const o=ord(r.o);return `<li class="lv-${r.done?'done':r.lv}"><b>${esc(r.t)}</b><small>№ ${o.id} · ${esc(o.c)} · менеджер ${esc(o.m)}</small><p>${esc(r.x)}</p>${r.sum?`<p class="why">Под риском ${fmt(r.sum)}</p>`:''}${r.done?'<p class="why" style="color:var(--done)">Сделано: клиент предупреждён</p>':`<button class="btn2" data-a="rfix" data-v="${r.id}">${esc(r.a)}</button>`}</li>`}).join('')}</ul>
+</section>
+</div>`}
+
+const V={order:vOrder,stages:vStages,money:vMoney,docs:vDocs,pick:vPick,lot:vLot,calc:vCalc,quote:vQuote,chat:vChat,mgr:vMgr,cont:vCont,leads:vLeads,owner:vOwner,cash:vCash,risk:vRisk};
+function modeOf(v){return['mgr','quote','cont','leads'].includes(v)?'manager':['owner','cash','risk'].includes(v)?'owner':'client'}
+
+function render(){
+if(!AIOK&&!smpP&&window.claude?.use)lightAI();
+const v=S.view,mode=S.mode;
+$('#view').innerHTML=V[v]();
+const tabs=TABS[mode],cur=PARENT[v]||v;
+const tb=$('#tabs');tb.style.gridTemplateColumns=`repeat(${tabs.length},minmax(0,1fr))`;
+tb.innerHTML=tabs.map(([id,l,ic])=>`<button data-a="tab" data-v="${id}" aria-current="${id===cur?'page':'false'}"><svg viewBox="0 0 24 24">${IC[ic]}</svg>${l}</button>`).join('');
+for(const m of['client','manager','owner'])$('#m-'+m).setAttribute('aria-pressed',String(mode===m));
+const n=S.notes.length-S.seen,bd=$('#badge');bd.textContent=String(n);bd.hidden=!(n>0);
+$('#who').textContent=({manager:'демо-компания · панель менеджера',owner:'демо-компания · панель владельца'})[mode]||'демо-компания · заказ № 1047';
+if(v==='calc'||v==='quote')initCalc();
+if(v==='mgr'){const t=$('#mg-note');if(t)t.value=S.msg}
+if(v==='chat'){const i=$('#c-in');if(i)i.value=S.draft;const w=$('#view');w.scrollTop=w.scrollHeight;lastV=v;return}
+if(v!==lastV){$('#view').scrollTop=0;lastV=v}
+}
+
+function toast(t,tg){
+const e=$('#toast');
+if(tg){e.innerHTML=`<b>Мост Авто · сейчас</b>${esc(t)}`}else{e.textContent=t}
+e.classList.toggle('tg',!!tg);e.classList.add('on');
+clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),3400)}
+function sheet(h){$('#sh-body').innerHTML=h;$('#sheet').hidden=false;$('#sh-close').focus()}
+function closeSheet(){$('#sheet').hidden=true}
+function fromHash(){let h=location.hash.slice(1);if(h==='manager')h='mgr';if(VIEWS.includes(h)){S.view=h;S.mode=modeOf(h);if(S.mode==='client')S.cv=h}}
+function go(v){if(location.hash.slice(1)===v){fromHash();render()}else location.hash=v}
+async function ask(q){q=q.trim();if(!q||busy)return;S.chat.push({f:'me',t:q});S.draft='';
+const s=CHAT_AI&&AIOK?await getAI():null;
+if(!s){const a=answer(q);S.chat.push({f:a.f,t:a.t});if(a.esc)note('Вопрос из чата передан менеджеру');render();return}
+const m={f:'bot',t:'Думаю…',ai:1};S.chat.push(m);busy=true;render();
+const el=()=>[...document.querySelectorAll('.bub')].pop()?.querySelector('span');
+try{const res=await s(chatPrompt(q),{cache:false,onText:({text})=>{m.t=text.replace(/\[МЕНЕДЖЕР\]/g,'').trim()||'Думаю…';const e=el();if(e)e.textContent=m.t;const w=$('#view');w.scrollTop=w.scrollHeight}});
+const t=(res.text||'').trim();m.t=t.replace(/\[МЕНЕДЖЕР\]/g,'').trim()||answer(q).t;if(t.includes('[МЕНЕДЖЕР]'))note('Вопрос из чата передан менеджеру')}
+catch(e){m.t=answer(q).t;delete m.ai;if(e?.code==='not_granted')AIOK=false}
+busy=false;render()}
+
+const SAFE={
+pay:['Платежи только на счёт ТОО','Договор заключён с ТОО «Мост Авто», БИН 000000000000 (пример). Все платежи идут через Kaspi на счёт компании, чек сразу появляется в документах.\n\nМенеджер никогда не просит перевести деньги на личную карту. Если попросят — это не мы.'],
+lot:['Ваш лот на аукционе','Encar · лот 3918472 (пример). По номеру можно открыть объявление на сайте Encar и сверить VIN, пробег и фото.'],
+bl:['Коносамент','Номер коносамента: HDMU KR2611 4471 (пример). По нему судоходная линия подтверждает, что машина погружена на судно.'],
+sbkts:['СБКТС','Номер СБКТС: KZ 7700 0124 8836 (пример). Проверяется в реестре Казахстана после выдачи лабораторией.']};
+
+function act(a,v,el){
+if(a==='mode'){
+if(v==='manager'){go('mgr');return}
+if(v==='owner'){go('owner');return}
+go(S.cv||'order');
+const n=S.notes.length-S.seen;if(n>0)setTimeout(()=>toast(S.notes[0].x,true),300);
+return}
+if(a==='tab'){go(v);return}
+if(a==='lot'){S.lot=v;go('lot');return}
+if(a==='sel'){S.sel=+v;render();return}
+if(a==='fix'){S.sel=+v;go('mgr');return}
+if(a==='next'){
+const o=sel();if(o.s>=7)return;
+o.s++;o.dd=0;touch(o);delete o.why;if(o.id!==1047)o.due=0;
+S.d[o.id+':'+o.s]='с '+today();S.upd++;
+if(o.id===1047){note('Новый этап: «'+ST[o.s].t+'»');S.chat.push({f:'bot',t:'Новый этап по вашей машине: «'+ST[o.s].t+'».'})}
+render();toast('Заказ № '+o.id+' на этапе «'+ST[o.s].t+'». Клиенту ушло уведомление');
+return}
+if(a==='send'){
+const t=S.msg.trim();if(!t){toast('Сначала напишите сообщение');$('#mg-note')?.focus();return}
+const o=sel();touch(o);if(o.id===1047){S.chat.push({f:'mgr',t});note(t)}
+S.msg='';S.upd++;render();toast('Сообщение ушло клиенту');
+return}
+if(a==='cnext'){
+const c=S.conts.find(x=>x.id===v);if(!c||c.cs>=5)return;
+c.cs++;c.dd=0;c.gps=CST[c.cs]+', '+today()+' '+clock();S.upd++;
+for(const id of c.cars){const o=ord(id);touch(o);if(c.cs===5&&o.s===3){o.s=4;o.dd=0;delete o.why;S.d[o.id+':4']='с '+today()}}
+render();toast(`Контейнер ${c.id}: «${CST[c.cs]}». Уведомление ушло ${pl(c.cars.length,'клиенту','клиентам','клиентам')}`);
+return}
+if(a==='lsend'){const l=S.leads.find(x=>x.id===+v);l.st='sent';l.late=0;l.t='только что';render();toast('Подборка с ценами под ключ ушла клиенту в WhatsApp');return}
+if(a==='lcontract'){const l=S.leads.find(x=>x.id===+v);l.st='contract';render();toast('Договор сформирован и ушёл клиенту на подпись');return}
+if(a==='approve'){
+const l=LOTS.find(x=>x.id===v),cap=Math.round(l.price*1.03/100)*100;S.approved[v]=1;
+S.leads.unshift({id:Date.now(),n:'Айдар К.',src:'Мини-приложение',t:'только что',q:`Одобрил покупку: ${l.car} ${l.made.slice(0,4)} до ${usd(cap)}`,st:'ok',quota:0});
+S.chat.push({f:'bot',t:`Передала менеджеру: вы одобрили ${l.car} ${l.made.slice(0,4)} до ${usd(cap)}. Если цена на торгах будет выше — сначала спросим вас.`});
+render();toast('Менеджер получил одобрение покупки');return}
+if(a==='rfix'){const r=S.risks.find(x=>x.id===v);r.done=1;const o=ord(r.o);touch(o);render();toast('Клиенту ушло сообщение с пересчётом, менеджер получил задачу');return}
+if(a==='parse'){parse();return}
+if(a==='draft'){draft();return}
+if(a==='qcopy'){const t=quoteText(compute(calcP())),p=navigator.clipboard?.writeText(t);if(p)p.then(()=>toast('Сообщение скопировано'),()=>toast('Не получилось скопировать — выделите текст вручную'));else toast('Выделите текст вручную');return}
+if(a==='ask'){ask(v);return}
+if(a==='askin'){ask($('#c-in')?.value||'');setTimeout(()=>$('#c-in')?.focus(),0);return}
+if(a==='bell'){
+S.seen=S.notes.length;
+sheet(`<h3>Уведомления</h3>${S.notes.length?`<ul class="nl">${S.notes.map(n=>`<li><small>${esc(n.t)}</small>${esc(n.x)}</li>`).join('')}</ul>`:'<p>Пока нет новых. Переключитесь на «Менеджер» и переведите заказ № 1047 на следующий этап — уведомление придёт сюда.</p>'}`);
+render();return}
+if(a==='safe'){const x=SAFE[v];sheet(`<h3>${esc(x[0])}</h3>${x[1].split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')}`);return}
+if(a==='pay'){sheet('<h3>Оплата через Kaspi</h3><p>В рабочей версии здесь счёт Kaspi на ТОО, а оплата сразу видна менеджеру и владельцу.</p><p class="note">В демо деньги не списываются.</p>');return}
+if(a==='doc'){const d=DOCS[+v],ok=me().s>d.at;sheet(`<h3>${esc(d.n)}</h3><p>${esc(ok?d.ok:(d.w||'Появится позже'))}</p><p class="note">В рабочей версии здесь открывается сам файл — PDF, фото или видео. В демо файлов нет.</p>`);return}
+if(a==='ph'){const c=el?.dataset.c||'';sheet(`<img class="bigph" src="${esc(v)}" alt="${esc(c)}"><h3>${esc(c)}</h3>`);return}
+if(a==='credits'){sheet(`<h3>Фото в демо</h3><p>Фото взяты с Wikimedia Commons для примера, это не машины клиентов. Номера размыты, размер уменьшен. В рабочей версии фото загружает менеджер.</p><ul class="crl">${CREDITS.map(([c,au,l,u])=>`<li>${esc(c)}<small>${esc(au)} · ${esc(l)} · <a href="${esc(u)}" target="_blank" rel="noopener">страница файла</a></small></li>`).join('')}</ul>`);return}
+if(a==='close'){closeSheet();return}
+if(a==='copy'){const link='https://example.com/ref/1047',p=navigator.clipboard?.writeText(link);if(p)p.then(()=>toast('Ссылка скопирована'),()=>toast('Не получилось скопировать: '+link));else toast(link);return}
+if(a==='tg'){toast('В рабочей версии откроется чат с менеджером в Telegram или WhatsApp');return}
+if(a==='lead'){
+const r=compute(calcP()),b=best(r);
+S.leads.unshift({id:Date.now(),n:'Айдар К.',src:'Калькулятор',t:'только что',q:`Расчёт: ${ORIG[S.calc.from].n}, ${usd(+S.calc.price)}, ${S.calc.y} год${b?', под ключ '+mln(r[b].total):''}`,st:'new',quota:S.calc.quota?1:0});
+toast('Расчёт ушёл менеджеру — заявка появилась у него в списке');return}
+}
+
+document.addEventListener('click',e=>{
+if(e.target.id==='sheet'){closeSheet();return}
+const b=e.target.closest('[data-a]');if(!b)return;
+if(b.tagName==='LABEL')return;
+act(b.dataset.a,b.dataset.v,b)});
+document.addEventListener('keydown',e=>{
+if(e.key==='Escape')closeSheet();
+if(e.key==='Enter'&&e.target.id==='c-in'){e.preventDefault();ask(e.target.value)}});
+function onField(t){
+if(t.id&&t.id.startsWith('k-')){const k=t.id.slice(2);S.calc[k]=t.type==='checkbox'?t.checked:t.value;
+if(k==='from'){S.calc.log=String(ORIG[t.value].log);const f=$('#k-log');if(f)f.value=S.calc.log}
+calcRes();return}
+if(t.id==='mg-note')S.msg=t.value;
+if(t.id==='c-in')S.draft=t.value;if(t.id==='ai-txt')aiTxt=t.value}
+document.addEventListener('input',e=>onField(e.target));
+document.addEventListener('submit',e=>e.preventDefault());
+document.addEventListener('change',e=>{
+const t=e.target;
+if(t.id==='mg-file'&&t.files&&t.files.length){
+const l=photos[S.sel]||(photos[S.sel]=[]);
+for(const f of t.files)l.push({u:URL.createObjectURL(f),cap:'Фото от менеджера, '+today()});
+const n=t.files.length;touch(sel());
+if(S.sel===1047)note('Менеджер добавил фото: '+n);
+S.upd++;render();toast('Фото добавлено, клиенту ушло уведомление');return}
+if(t.id==='ai-img'&&t.files&&t.files[0]){shot=t.files[0];aiSt='Скриншот выбран: '+t.files[0].name;render();return}
+onField(t)});
+addEventListener('hashchange',()=>{fromHash();render()});
+
+if(/github\.io$/.test(location.hostname)){const t=document.createElement('script');t.src='https://telegram.org/js/telegram-web-app.js';t.onload=()=>{const w=window.Telegram?.WebApp;if(w&&w.initData){w.ready();w.expand();document.documentElement.classList.add('in-tg')}};document.head.appendChild(t)}
+const H=window.claude?.hot;
+H?.snapshot?.(()=>S);
+const boot=d=>{if(d&&d.v===3&&Array.isArray(d.orders))Object.assign(S,d);fromHash();render()};
+if(H?.ready)H.ready(boot);else boot(H?.data??{});
+}
+</script>
+</body>
+</html>
